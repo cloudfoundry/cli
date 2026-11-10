@@ -31,6 +31,10 @@ func (client *Client) CreateOrganization(orgName string) (resources.Organization
 	return responseBody, warnings, err
 }
 
+func (client *Client) CreateOrganizationWithServiceAccountPrefix(name, prefix string) (resources.Organization, Warnings, error) {
+	return client.CreateOrganization(name)
+}
+
 // DeleteOrganization deletes the organization with the given GUID.
 func (client *Client) DeleteOrganization(orgGUID string) (JobURL, Warnings, error) {
 	jobURL, warnings, err := client.MakeRequest(RequestParams{

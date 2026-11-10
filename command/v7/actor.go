@@ -21,6 +21,7 @@ import (
 //go:generate go run github.com/maxbrunsfeld/counterfeiter/v6 . Actor
 
 type Actor interface {
+	CreateOrganizationWithServiceAccountPrefix(name, prefix string) (resources.Organization, v7action.Warnings, error)
 	SetOrganizationServiceAccountPrefixByName(orgName, prefix string) (v7action.Warnings, error)
 	SetServiceAccountSpaceEntitlement(name, spaceName, orgGUID string, entitled bool) (v7action.Warnings, error)
 	ReuseServiceAccountNameInSpace(name, description, spaceGUID string) (resources.ServiceAccount, v7action.Warnings, error)

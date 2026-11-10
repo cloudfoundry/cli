@@ -12,6 +12,11 @@ import (
 var _ = Describe("Service Account Prefix API", func() {
 	var client *Client
 	BeforeEach(func() { client, _ = NewTestClient() })
+	It("allocates the prefix atomically with org creation", func() {
+		server.AppendHandlers(CombineHandlers(VerifyRequest(http.MethodPost, "/v3/organizations"), VerifyJSON(`{"name":"acme","suspended":false,"service_account_prefix":"acme-payments"}`), RespondWith(http.StatusCreated, `{"guid":"org-guid","service_account_prefix":"acme-payments"}`)))
+		org, _, err := client.CreateOrganizationWithServiceAccountPrefix("acme", "acme-payments")
+		Expect(err).NotTo(HaveOccurred()); Expect(org.ServiceAccountPrefix).To(Equal("acme-payments")); Expect(server.ReceivedRequests()).To(HaveLen(1))
+	})
 	It("patches only the prefix without renaming or unsuspending the organization", func() {
 		server.AppendHandlers(CombineHandlers(
 			VerifyRequest(http.MethodPatch, "/v3/organizations/org-guid"),

@@ -10,6 +10,7 @@ type CreateOrgCommand struct {
 
 	RequiredArgs    flag.Organization `positional-args:"yes"`
 	Quota           string            `short:"q" long:"quota" description:"Quota to assign to the newly created org"`
+	ServiceAccountPrefix string `long:"service-account-prefix" description:"Allocate an immutable service account prefix at creation (admin-only)"`
 	usage           interface{}       `usage:"CF_NAME create-org ORG [-q ORG_QUOTA]"`
 	relatedCommands interface{}       `related_commands:"create-space, orgs, org-quotas, set-org-role"`
 }

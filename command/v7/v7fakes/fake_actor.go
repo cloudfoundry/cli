@@ -311,6 +311,19 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
+	CreateOrganizationWithServiceAccountPrefixStub        func(string, string) (resources.Organization, v7action.Warnings, error)
+	createOrganizationWithServiceAccountPrefixMutex       sync.RWMutex
+	createOrganizationWithServiceAccountPrefixArgsForCall []FakeActorCreateOrganizationWithServiceAccountPrefixArgs
+	createOrganizationWithServiceAccountPrefixReturns     struct {
+		result1 resources.Organization
+		result2 v7action.Warnings
+		result3 error
+	}
+	createOrganizationWithServiceAccountPrefixReturnsOnCall map[int]struct {
+		result1 resources.Organization
+		result2 v7action.Warnings
+		result3 error
+	}
 	CreatePrivateDomainStub        func(string, string, bool, string) (v7action.Warnings, error)
 	createPrivateDomainMutex       sync.RWMutex
 	createPrivateDomainArgsForCall []FakeActorCreatePrivateDomainArgs
@@ -3427,6 +3440,12 @@ type FakeActorCreateOrganizationArgs struct {
 type FakeActorCreateOrganizationQuotaArgs struct {
 	Arg1 string
 	Arg2 v7action.QuotaLimits
+}
+
+// FakeActorCreateOrganizationWithServiceAccountPrefixArgs holds the arguments of one call to CreateOrganizationWithServiceAccountPrefix.
+type FakeActorCreateOrganizationWithServiceAccountPrefixArgs struct {
+	Arg1 string
+	Arg2 string
 }
 
 // FakeActorCreatePrivateDomainArgs holds the arguments of one call to CreatePrivateDomain.
@@ -6580,6 +6599,79 @@ func (fake *FakeActor) CreateOrganizationQuotaReturnsOnCall(i int, result1 v7act
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefix(arg1 string, arg2 string) (resources.Organization, v7action.Warnings, error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	ret, specificReturn := fake.createOrganizationWithServiceAccountPrefixReturnsOnCall[len(fake.createOrganizationWithServiceAccountPrefixArgsForCall)]
+	fake.createOrganizationWithServiceAccountPrefixArgsForCall = append(fake.createOrganizationWithServiceAccountPrefixArgsForCall, FakeActorCreateOrganizationWithServiceAccountPrefixArgs{arg1, arg2})
+	stub := fake.CreateOrganizationWithServiceAccountPrefixStub
+	fakeReturns := fake.createOrganizationWithServiceAccountPrefixReturns
+	fake.recordInvocation("CreateOrganizationWithServiceAccountPrefix", []interface{}{arg1, arg2})
+	fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2, ret.result3
+	}
+	return fakeReturns.result1, fakeReturns.result2, fakeReturns.result3
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixCallCount() int {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	return len(fake.createOrganizationWithServiceAccountPrefixArgsForCall)
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixCalls(stub func(string, string) (resources.Organization, v7action.Warnings, error)) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = stub
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixArgsForCall(i int) (string, string) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	argsForCall := fake.createOrganizationWithServiceAccountPrefixArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixArgs() []FakeActorCreateOrganizationWithServiceAccountPrefixArgs {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	args := make([]FakeActorCreateOrganizationWithServiceAccountPrefixArgs, len(fake.createOrganizationWithServiceAccountPrefixArgsForCall))
+	copy(args, fake.createOrganizationWithServiceAccountPrefixArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixReturns(result1 resources.Organization, result2 v7action.Warnings, result3 error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = nil
+	fake.createOrganizationWithServiceAccountPrefixReturns = struct {
+		result1 resources.Organization
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeActor) CreateOrganizationWithServiceAccountPrefixReturnsOnCall(i int, result1 resources.Organization, result2 v7action.Warnings, result3 error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = nil
+	if fake.createOrganizationWithServiceAccountPrefixReturnsOnCall == nil {
+		fake.createOrganizationWithServiceAccountPrefixReturnsOnCall = make(map[int]struct {
+			result1 resources.Organization
+			result2 v7action.Warnings
+			result3 error
+		})
+	}
+	fake.createOrganizationWithServiceAccountPrefixReturnsOnCall[i] = struct {
+		result1 resources.Organization
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
 }
 
 func (fake *FakeActor) CreatePrivateDomain(arg1 string, arg2 string, arg3 bool, arg4 string) (v7action.Warnings, error) {

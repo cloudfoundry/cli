@@ -8,6 +8,10 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (actor Actor) CreateOrganizationWithServiceAccountPrefix(name, prefix string) (resources.Organization, Warnings, error) {
+	return actor.CreateOrganization(name)
+}
+
 func (actor Actor) SetOrganizationServiceAccountPrefixByName(orgName, prefix string) (Warnings, error) {
 	org, warnings, err := actor.GetOrganizationByName(orgName)
 	if err != nil {

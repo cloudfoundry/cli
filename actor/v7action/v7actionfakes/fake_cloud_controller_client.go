@@ -231,6 +231,19 @@ type FakeCloudControllerClient struct {
 		result2 ccv3.Warnings
 		result3 error
 	}
+	CreateOrganizationWithServiceAccountPrefixStub        func(string, string) (resources.Organization, ccv3.Warnings, error)
+	createOrganizationWithServiceAccountPrefixMutex       sync.RWMutex
+	createOrganizationWithServiceAccountPrefixArgsForCall []FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs
+	createOrganizationWithServiceAccountPrefixReturns     struct {
+		result1 resources.Organization
+		result2 ccv3.Warnings
+		result3 error
+	}
+	createOrganizationWithServiceAccountPrefixReturnsOnCall map[int]struct {
+		result1 resources.Organization
+		result2 ccv3.Warnings
+		result3 error
+	}
 	CreatePackageStub        func(resources.Package) (resources.Package, ccv3.Warnings, error)
 	createPackageMutex       sync.RWMutex
 	createPackageArgsForCall []FakeCloudControllerClientCreatePackageArgs
@@ -2632,6 +2645,12 @@ type FakeCloudControllerClientCreateOrganizationQuotaArgs struct {
 	Arg1 resources.OrganizationQuota
 }
 
+// FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs holds the arguments of one call to CreateOrganizationWithServiceAccountPrefix.
+type FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs struct {
+	Arg1 string
+	Arg2 string
+}
+
 // FakeCloudControllerClientCreatePackageArgs holds the arguments of one call to CreatePackage.
 type FakeCloudControllerClientCreatePackageArgs struct {
 	Arg1 resources.Package
@@ -4820,6 +4839,79 @@ func (fake *FakeCloudControllerClient) CreateOrganizationQuotaReturnsOnCall(i in
 	}
 	fake.createOrganizationQuotaReturnsOnCall[i] = struct {
 		result1 resources.OrganizationQuota
+		result2 ccv3.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefix(arg1 string, arg2 string) (resources.Organization, ccv3.Warnings, error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	ret, specificReturn := fake.createOrganizationWithServiceAccountPrefixReturnsOnCall[len(fake.createOrganizationWithServiceAccountPrefixArgsForCall)]
+	fake.createOrganizationWithServiceAccountPrefixArgsForCall = append(fake.createOrganizationWithServiceAccountPrefixArgsForCall, FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs{arg1, arg2})
+	stub := fake.CreateOrganizationWithServiceAccountPrefixStub
+	fakeReturns := fake.createOrganizationWithServiceAccountPrefixReturns
+	fake.recordInvocation("CreateOrganizationWithServiceAccountPrefix", []interface{}{arg1, arg2})
+	fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2, ret.result3
+	}
+	return fakeReturns.result1, fakeReturns.result2, fakeReturns.result3
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixCallCount() int {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	return len(fake.createOrganizationWithServiceAccountPrefixArgsForCall)
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixCalls(stub func(string, string) (resources.Organization, ccv3.Warnings, error)) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = stub
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixArgsForCall(i int) (string, string) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	argsForCall := fake.createOrganizationWithServiceAccountPrefixArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixArgs() []FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs {
+	fake.createOrganizationWithServiceAccountPrefixMutex.RLock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.RUnlock()
+	args := make([]FakeCloudControllerClientCreateOrganizationWithServiceAccountPrefixArgs, len(fake.createOrganizationWithServiceAccountPrefixArgsForCall))
+	copy(args, fake.createOrganizationWithServiceAccountPrefixArgsForCall)
+	return args
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixReturns(result1 resources.Organization, result2 ccv3.Warnings, result3 error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = nil
+	fake.createOrganizationWithServiceAccountPrefixReturns = struct {
+		result1 resources.Organization
+		result2 ccv3.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeCloudControllerClient) CreateOrganizationWithServiceAccountPrefixReturnsOnCall(i int, result1 resources.Organization, result2 ccv3.Warnings, result3 error) {
+	fake.createOrganizationWithServiceAccountPrefixMutex.Lock()
+	defer fake.createOrganizationWithServiceAccountPrefixMutex.Unlock()
+	fake.CreateOrganizationWithServiceAccountPrefixStub = nil
+	if fake.createOrganizationWithServiceAccountPrefixReturnsOnCall == nil {
+		fake.createOrganizationWithServiceAccountPrefixReturnsOnCall = make(map[int]struct {
+			result1 resources.Organization
+			result2 ccv3.Warnings
+			result3 error
+		})
+	}
+	fake.createOrganizationWithServiceAccountPrefixReturnsOnCall[i] = struct {
+		result1 resources.Organization
 		result2 ccv3.Warnings
 		result3 error
 	}{result1, result2, result3}
