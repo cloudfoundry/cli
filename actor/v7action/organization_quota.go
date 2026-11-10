@@ -8,6 +8,7 @@ import (
 )
 
 type QuotaLimits struct {
+	TotalServiceAccounts *types.NullInt
 	TotalMemoryInMB       *types.NullInt
 	PerProcessMemoryInMB  *types.NullInt
 	TotalInstances        *types.NullInt
