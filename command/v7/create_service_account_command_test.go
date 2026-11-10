@@ -60,6 +60,17 @@ var _ = Describe("create-service-account Command", func() {
 		Expect(actor.GetCurrentUserCallCount()).To(BeZero())
 		Expect(actor.CreateServiceAccountInSpaceCallCount()).To(BeZero())
 	})
+	It("uses explicit reuse and explains old grants and certificates before creating", func() {
+		cmd.ReuseName = true
+		Expect(cmd.Execute(nil)).To(Succeed())
+		Expect(actor.ReuseServiceAccountNameInSpaceCallCount()).To(Equal(1))
+		Expect(actor.CreateServiceAccountInSpaceCallCount()).To(BeZero())
+		name, description, guid := actor.ReuseServiceAccountNameInSpaceArgsForCall(0)
+		Expect(name).To(Equal("shared-worker"))
+		Expect(description).To(Equal("Workers"))
+		Expect(guid).To(Equal("space-guid"))
+		Expect(testUI.Out).To(Say("external grants and still-valid old certificates"))
+	})
 	It("fails before creation when the current user cannot be resolved", func() {
 		failed := errors.New("user unavailable")
 		actor.GetCurrentUserReturns(configv3.User{}, failed)

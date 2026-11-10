@@ -57,6 +57,17 @@ var _ = Describe("Service Accounts", func() {
 	})
 
 	Describe("CreateServiceAccount", func() {
+		It("sends explicit name reuse and preserves CAPI's external-grant warning", func() {
+			server.AppendHandlers(CombineHandlers(
+				VerifyRequest(http.MethodPost, "/v3/service_accounts"),
+				VerifyJSON(`{"name":"worker","reuse_name":true,"relationships":{"space":{"data":{"guid":"space-guid"}}}}`),
+				RespondWith(http.StatusCreated, `{"guid":"new-guid","name":"worker"}`, http.Header{"X-Cf-Warnings": {"Old certificates and external grants can apply"}}),
+			))
+			account, warnings, err := client.CreateServiceAccount(resources.ServiceAccount{Name: "worker", ReuseName: true, Relationships: resources.Relationships{constant.RelationshipTypeSpace: {GUID: "space-guid"}}})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(account.GUID).To(Equal("new-guid"))
+			Expect(warnings).To(ContainElement("Old certificates and external grants can apply"))
+		})
 		It("posts only account input and space ownership and returns the platform identity and warnings", func() {
 			server.AppendHandlers(CombineHandlers(
 				VerifyRequest(http.MethodPost, "/v3/service_accounts"),

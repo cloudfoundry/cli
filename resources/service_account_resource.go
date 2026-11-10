@@ -13,6 +13,7 @@ type ServiceAccount struct {
 	Status            string           `json:"status,omitempty"`
 	Relationships     Relationships    `json:"relationships,omitempty"`
 	EntitledSpaces    RelationshipList `json:"-"`
+	ReuseName         bool             `json:"-"`
 }
 
 func (account *ServiceAccount) UnmarshalJSON(data []byte) error {

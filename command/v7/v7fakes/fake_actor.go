@@ -2526,6 +2526,19 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
+	ReuseServiceAccountNameInSpaceStub        func(string, string, string) (resources.ServiceAccount, v7action.Warnings, error)
+	reuseServiceAccountNameInSpaceMutex       sync.RWMutex
+	reuseServiceAccountNameInSpaceArgsForCall []FakeActorReuseServiceAccountNameInSpaceArgs
+	reuseServiceAccountNameInSpaceReturns     struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
+	reuseServiceAccountNameInSpaceReturnsOnCall map[int]struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
 	RevokeAccessAndRefreshTokensStub        func() error
 	revokeAccessAndRefreshTokensMutex       sync.RWMutex
 	revokeAccessAndRefreshTokensArgsForCall []struct{}
@@ -4370,6 +4383,13 @@ type FakeActorResourceMatchArgs struct {
 type FakeActorRestartApplicationArgs struct {
 	Arg1 string
 	Arg2 bool
+}
+
+// FakeActorReuseServiceAccountNameInSpaceArgs holds the arguments of one call to ReuseServiceAccountNameInSpace.
+type FakeActorReuseServiceAccountNameInSpaceArgs struct {
+	Arg1 string
+	Arg2 string
+	Arg3 string
 }
 
 // FakeActorRunTaskArgs holds the arguments of one call to RunTask.
@@ -19121,6 +19141,79 @@ func (fake *FakeActor) RestartApplicationReturnsOnCall(i int, result1 v7action.W
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpace(arg1 string, arg2 string, arg3 string) (resources.ServiceAccount, v7action.Warnings, error) {
+	fake.reuseServiceAccountNameInSpaceMutex.Lock()
+	ret, specificReturn := fake.reuseServiceAccountNameInSpaceReturnsOnCall[len(fake.reuseServiceAccountNameInSpaceArgsForCall)]
+	fake.reuseServiceAccountNameInSpaceArgsForCall = append(fake.reuseServiceAccountNameInSpaceArgsForCall, FakeActorReuseServiceAccountNameInSpaceArgs{arg1, arg2, arg3})
+	stub := fake.ReuseServiceAccountNameInSpaceStub
+	fakeReturns := fake.reuseServiceAccountNameInSpaceReturns
+	fake.recordInvocation("ReuseServiceAccountNameInSpace", []interface{}{arg1, arg2, arg3})
+	fake.reuseServiceAccountNameInSpaceMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2, arg3)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2, ret.result3
+	}
+	return fakeReturns.result1, fakeReturns.result2, fakeReturns.result3
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceCallCount() int {
+	fake.reuseServiceAccountNameInSpaceMutex.RLock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.RUnlock()
+	return len(fake.reuseServiceAccountNameInSpaceArgsForCall)
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceCalls(stub func(string, string, string) (resources.ServiceAccount, v7action.Warnings, error)) {
+	fake.reuseServiceAccountNameInSpaceMutex.Lock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.Unlock()
+	fake.ReuseServiceAccountNameInSpaceStub = stub
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceArgsForCall(i int) (string, string, string) {
+	fake.reuseServiceAccountNameInSpaceMutex.RLock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.RUnlock()
+	argsForCall := fake.reuseServiceAccountNameInSpaceArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2, argsForCall.Arg3
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceArgs() []FakeActorReuseServiceAccountNameInSpaceArgs {
+	fake.reuseServiceAccountNameInSpaceMutex.RLock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.RUnlock()
+	args := make([]FakeActorReuseServiceAccountNameInSpaceArgs, len(fake.reuseServiceAccountNameInSpaceArgsForCall))
+	copy(args, fake.reuseServiceAccountNameInSpaceArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceReturns(result1 resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.reuseServiceAccountNameInSpaceMutex.Lock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.Unlock()
+	fake.ReuseServiceAccountNameInSpaceStub = nil
+	fake.reuseServiceAccountNameInSpaceReturns = struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeActor) ReuseServiceAccountNameInSpaceReturnsOnCall(i int, result1 resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.reuseServiceAccountNameInSpaceMutex.Lock()
+	defer fake.reuseServiceAccountNameInSpaceMutex.Unlock()
+	fake.ReuseServiceAccountNameInSpaceStub = nil
+	if fake.reuseServiceAccountNameInSpaceReturnsOnCall == nil {
+		fake.reuseServiceAccountNameInSpaceReturnsOnCall = make(map[int]struct {
+			result1 resources.ServiceAccount
+			result2 v7action.Warnings
+			result3 error
+		})
+	}
+	fake.reuseServiceAccountNameInSpaceReturnsOnCall[i] = struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
 }
 
 func (fake *FakeActor) RevokeAccessAndRefreshTokens() error {

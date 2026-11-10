@@ -115,9 +115,18 @@ func (actor Actor) GetServiceAccountsInSpace(spaceGUID string) ([]resources.Serv
 }
 
 func (actor Actor) CreateServiceAccountInSpace(name, description, spaceGUID string) (resources.ServiceAccount, Warnings, error) {
+	return actor.createServiceAccountInSpace(name, description, spaceGUID, false)
+}
+
+func (actor Actor) ReuseServiceAccountNameInSpace(name, description, spaceGUID string) (resources.ServiceAccount, Warnings, error) {
+	return actor.createServiceAccountInSpace(name, description, spaceGUID, false)
+}
+
+func (actor Actor) createServiceAccountInSpace(name, description, spaceGUID string, reuse bool) (resources.ServiceAccount, Warnings, error) {
 	account, warnings, err := actor.CloudControllerClient.CreateServiceAccount(resources.ServiceAccount{
 		Name:          name,
 		Description:   description,
+		ReuseName:     reuse,
 		Relationships: resources.Relationships{constant.RelationshipTypeSpace: {GUID: spaceGUID}},
 	})
 	return account, Warnings(warnings), err

@@ -6,6 +6,7 @@ type CreateServiceAccountCommand struct {
 		Name string `positional-arg-name:"SERVICE_ACCOUNT_NAME" required:"yes"`
 	} `positional-args:"yes"`
 	Description string      `long:"description" description:"Description of the service account"`
+	ReuseName bool `long:"reuse-name" description:"Explicitly reuse an org-reserved name (Org Manager or platform admin)"`
 	usage       interface{} `usage:"CF_NAME create-service-account SERVICE_ACCOUNT_NAME [--description DESCRIPTION]"`
 }
 

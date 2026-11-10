@@ -48,6 +48,12 @@ var _ = Describe("Service Account Actions", func() {
 			Name: "shared-worker", Description: "Workers", Relationships: resources.Relationships{constant.RelationshipTypeSpace: {GUID: "space-guid"}},
 		}))
 	})
+	It("explicitly requests reuse in the initial entitlement space", func() {
+		_, _, err := actor.ReuseServiceAccountNameInSpace("worker", "Workers", "space-guid")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(client.CreateServiceAccountArgsForCall(0).ReuseName).To(BeTrue())
+		Expect(client.CreateServiceAccountArgsForCall(0).Relationships[constant.RelationshipTypeSpace].GUID).To(Equal("space-guid"))
+	})
 	It("propagates errors and warnings without adopting an existing account", func() {
 		denied := errors.New("name permanently reserved")
 		client.CreateServiceAccountReturns(resources.ServiceAccount{}, ccv3.Warnings{"warning"}, denied)
