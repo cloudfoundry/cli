@@ -2684,6 +2684,17 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
+	SetServiceAccountSpaceEntitlementStub        func(string, string, string, bool) (v7action.Warnings, error)
+	setServiceAccountSpaceEntitlementMutex       sync.RWMutex
+	setServiceAccountSpaceEntitlementArgsForCall []FakeActorSetServiceAccountSpaceEntitlementArgs
+	setServiceAccountSpaceEntitlementReturns     struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	setServiceAccountSpaceEntitlementReturnsOnCall map[int]struct {
+		result1 v7action.Warnings
+		result2 error
+	}
 	SetSpaceManifestStub        func(string, []byte) (v7action.Warnings, error)
 	setSpaceManifestMutex       sync.RWMutex
 	setSpaceManifestArgsForCall []FakeActorSetSpaceManifestArgs
@@ -4471,6 +4482,14 @@ type FakeActorSetServiceAccountEnabledByNameAndSpaceArgs struct {
 	Arg1 string
 	Arg2 string
 	Arg3 bool
+}
+
+// FakeActorSetServiceAccountSpaceEntitlementArgs holds the arguments of one call to SetServiceAccountSpaceEntitlement.
+type FakeActorSetServiceAccountSpaceEntitlementArgs struct {
+	Arg1 string
+	Arg2 string
+	Arg3 string
+	Arg4 bool
 }
 
 // FakeActorSetSpaceManifestArgs holds the arguments of one call to SetSpaceManifest.
@@ -20114,6 +20133,76 @@ func (fake *FakeActor) SetServiceAccountEnabledByNameAndSpaceReturnsOnCall(i int
 		})
 	}
 	fake.setServiceAccountEnabledByNameAndSpaceReturnsOnCall[i] = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlement(arg1 string, arg2 string, arg3 string, arg4 bool) (v7action.Warnings, error) {
+	fake.setServiceAccountSpaceEntitlementMutex.Lock()
+	ret, specificReturn := fake.setServiceAccountSpaceEntitlementReturnsOnCall[len(fake.setServiceAccountSpaceEntitlementArgsForCall)]
+	fake.setServiceAccountSpaceEntitlementArgsForCall = append(fake.setServiceAccountSpaceEntitlementArgsForCall, FakeActorSetServiceAccountSpaceEntitlementArgs{arg1, arg2, arg3, arg4})
+	stub := fake.SetServiceAccountSpaceEntitlementStub
+	fakeReturns := fake.setServiceAccountSpaceEntitlementReturns
+	fake.recordInvocation("SetServiceAccountSpaceEntitlement", []interface{}{arg1, arg2, arg3, arg4})
+	fake.setServiceAccountSpaceEntitlementMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2, arg3, arg4)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementCallCount() int {
+	fake.setServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.RUnlock()
+	return len(fake.setServiceAccountSpaceEntitlementArgsForCall)
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementCalls(stub func(string, string, string, bool) (v7action.Warnings, error)) {
+	fake.setServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.SetServiceAccountSpaceEntitlementStub = stub
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementArgsForCall(i int) (string, string, string, bool) {
+	fake.setServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.RUnlock()
+	argsForCall := fake.setServiceAccountSpaceEntitlementArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2, argsForCall.Arg3, argsForCall.Arg4
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementArgs() []FakeActorSetServiceAccountSpaceEntitlementArgs {
+	fake.setServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.RUnlock()
+	args := make([]FakeActorSetServiceAccountSpaceEntitlementArgs, len(fake.setServiceAccountSpaceEntitlementArgsForCall))
+	copy(args, fake.setServiceAccountSpaceEntitlementArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementReturns(result1 v7action.Warnings, result2 error) {
+	fake.setServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.SetServiceAccountSpaceEntitlementStub = nil
+	fake.setServiceAccountSpaceEntitlementReturns = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetServiceAccountSpaceEntitlementReturnsOnCall(i int, result1 v7action.Warnings, result2 error) {
+	fake.setServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.setServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.SetServiceAccountSpaceEntitlementStub = nil
+	if fake.setServiceAccountSpaceEntitlementReturnsOnCall == nil {
+		fake.setServiceAccountSpaceEntitlementReturnsOnCall = make(map[int]struct {
+			result1 v7action.Warnings
+			result2 error
+		})
+	}
+	fake.setServiceAccountSpaceEntitlementReturnsOnCall[i] = struct {
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}

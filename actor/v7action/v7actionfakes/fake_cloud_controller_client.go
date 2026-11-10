@@ -2317,6 +2317,17 @@ type FakeCloudControllerClient struct {
 		result2 ccv3.Warnings
 		result3 error
 	}
+	UpdateServiceAccountSpaceEntitlementStub        func(string, string, bool) (ccv3.Warnings, error)
+	updateServiceAccountSpaceEntitlementMutex       sync.RWMutex
+	updateServiceAccountSpaceEntitlementArgsForCall []FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs
+	updateServiceAccountSpaceEntitlementReturns     struct {
+		result1 ccv3.Warnings
+		result2 error
+	}
+	updateServiceAccountSpaceEntitlementReturnsOnCall map[int]struct {
+		result1 ccv3.Warnings
+		result2 error
+	}
 	UpdateServiceBrokerStub        func(string, resources.ServiceBroker) (ccv3.JobURL, ccv3.Warnings, error)
 	updateServiceBrokerMutex       sync.RWMutex
 	updateServiceBrokerArgsForCall []FakeCloudControllerClientUpdateServiceBrokerArgs
@@ -3462,6 +3473,13 @@ type FakeCloudControllerClientUpdateSecurityGroupStagingSpaceArgs struct {
 type FakeCloudControllerClientUpdateServiceAccountEnabledArgs struct {
 	Arg1 string
 	Arg2 bool
+}
+
+// FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs holds the arguments of one call to UpdateServiceAccountSpaceEntitlement.
+type FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs struct {
+	Arg1 string
+	Arg2 string
+	Arg3 bool
 }
 
 // FakeCloudControllerClientUpdateServiceBrokerArgs holds the arguments of one call to UpdateServiceBroker.
@@ -16829,6 +16847,76 @@ func (fake *FakeCloudControllerClient) UpdateServiceAccountEnabledReturnsOnCall(
 		result2 ccv3.Warnings
 		result3 error
 	}{result1, result2, result3}
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlement(arg1 string, arg2 string, arg3 bool) (ccv3.Warnings, error) {
+	fake.updateServiceAccountSpaceEntitlementMutex.Lock()
+	ret, specificReturn := fake.updateServiceAccountSpaceEntitlementReturnsOnCall[len(fake.updateServiceAccountSpaceEntitlementArgsForCall)]
+	fake.updateServiceAccountSpaceEntitlementArgsForCall = append(fake.updateServiceAccountSpaceEntitlementArgsForCall, FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs{arg1, arg2, arg3})
+	stub := fake.UpdateServiceAccountSpaceEntitlementStub
+	fakeReturns := fake.updateServiceAccountSpaceEntitlementReturns
+	fake.recordInvocation("UpdateServiceAccountSpaceEntitlement", []interface{}{arg1, arg2, arg3})
+	fake.updateServiceAccountSpaceEntitlementMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2, arg3)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementCallCount() int {
+	fake.updateServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.RUnlock()
+	return len(fake.updateServiceAccountSpaceEntitlementArgsForCall)
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementCalls(stub func(string, string, bool) (ccv3.Warnings, error)) {
+	fake.updateServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.UpdateServiceAccountSpaceEntitlementStub = stub
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementArgsForCall(i int) (string, string, bool) {
+	fake.updateServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.RUnlock()
+	argsForCall := fake.updateServiceAccountSpaceEntitlementArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2, argsForCall.Arg3
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementArgs() []FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs {
+	fake.updateServiceAccountSpaceEntitlementMutex.RLock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.RUnlock()
+	args := make([]FakeCloudControllerClientUpdateServiceAccountSpaceEntitlementArgs, len(fake.updateServiceAccountSpaceEntitlementArgsForCall))
+	copy(args, fake.updateServiceAccountSpaceEntitlementArgsForCall)
+	return args
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementReturns(result1 ccv3.Warnings, result2 error) {
+	fake.updateServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.UpdateServiceAccountSpaceEntitlementStub = nil
+	fake.updateServiceAccountSpaceEntitlementReturns = struct {
+		result1 ccv3.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeCloudControllerClient) UpdateServiceAccountSpaceEntitlementReturnsOnCall(i int, result1 ccv3.Warnings, result2 error) {
+	fake.updateServiceAccountSpaceEntitlementMutex.Lock()
+	defer fake.updateServiceAccountSpaceEntitlementMutex.Unlock()
+	fake.UpdateServiceAccountSpaceEntitlementStub = nil
+	if fake.updateServiceAccountSpaceEntitlementReturnsOnCall == nil {
+		fake.updateServiceAccountSpaceEntitlementReturnsOnCall = make(map[int]struct {
+			result1 ccv3.Warnings
+			result2 error
+		})
+	}
+	fake.updateServiceAccountSpaceEntitlementReturnsOnCall[i] = struct {
+		result1 ccv3.Warnings
+		result2 error
+	}{result1, result2}
 }
 
 func (fake *FakeCloudControllerClient) UpdateServiceBroker(arg1 string, arg2 resources.ServiceBroker) (ccv3.JobURL, ccv3.Warnings, error) {

@@ -5,6 +5,10 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (client *Client) UpdateServiceAccountSpaceEntitlement(accountGUID, spaceGUID string, entitled bool) (Warnings, error) {
+	return nil, nil
+}
+
 func (client *Client) GetServiceAccount(guid string) (resources.ServiceAccount, Warnings, error) {
 	var account resources.ServiceAccount
 	_, warnings, err := client.MakeRequest(RequestParams{RequestName: internal.GetServiceAccountRequest, URIParams: internal.Params{"service_account_guid": guid}, ResponseBody: &account})
