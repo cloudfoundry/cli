@@ -17,6 +17,18 @@ var _ = Describe("Service Accounts", func() {
 	var client *Client
 	BeforeEach(func() { client, _ = NewTestClient() })
 
+	It("decodes org ownership and multiple space entitlements without requiring an original space", func() {
+		server.AppendHandlers(CombineHandlers(
+			VerifyRequest(http.MethodGet, "/v3/service_accounts/account-guid"),
+			RespondWith(http.StatusOK, `{"guid":"account-guid","name":"worker","client_id":"cf:service-account:acme:worker","certificate_dns_san":"worker.acme.svc.identity","relationships":{"organization":{"data":{"guid":"org-guid"}},"spaces":{"data":[{"guid":"space-one"},{"guid":"space-two"}]},"space":{"data":null}}}`),
+		))
+		account, _, err := client.GetServiceAccount("account-guid")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(account.Relationships[constant.RelationshipTypeOrganization].GUID).To(Equal("org-guid"))
+		Expect(account.Relationships[constant.RelationshipTypeSpace].GUID).To(BeEmpty())
+		Expect(account.ClientID).To(Equal("cf:service-account:acme:worker"))
+	})
+
 	Describe("GetServiceAccounts", func() {
 		It("filters by owning space, follows pagination and accumulates warnings", func() {
 			server.AppendHandlers(
