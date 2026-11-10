@@ -52,11 +52,14 @@ var _ = Describe("Service Account Prefix Command", func() {
 		Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
 	})
 	It("creates an org with its prefix without a follow-up PATCH", func() {
-		create := CreateOrgCommand{BaseCommand:cmd.BaseCommand, ServiceAccountPrefix:"acme-payments"}
-		create.RequiredArgs.Organization="acme"
+		create := CreateOrgCommand{BaseCommand: cmd.BaseCommand, ServiceAccountPrefix: "acme-payments"}
+		create.RequiredArgs.Organization = "acme"
 		Expect(create.Execute(nil)).To(Succeed())
 		Expect(actor.CreateOrganizationWithServiceAccountPrefixCallCount()).To(Equal(1))
 		name, prefix := actor.CreateOrganizationWithServiceAccountPrefixArgsForCall(0)
-		Expect(name).To(Equal("acme")); Expect(prefix).To(Equal("acme-payments")); Expect(actor.CreateOrganizationCallCount()).To(BeZero()); Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
+		Expect(name).To(Equal("acme"))
+		Expect(prefix).To(Equal("acme-payments"))
+		Expect(actor.CreateOrganizationCallCount()).To(BeZero())
+		Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
 	})
 })

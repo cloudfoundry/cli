@@ -9,7 +9,8 @@ import (
 )
 
 func (actor Actor) CreateOrganizationWithServiceAccountPrefix(name, prefix string) (resources.Organization, Warnings, error) {
-	return actor.CreateOrganization(name)
+	org, warnings, err := actor.CloudControllerClient.CreateOrganizationWithServiceAccountPrefix(name, prefix)
+	return org, Warnings(warnings), err
 }
 
 func (actor Actor) SetOrganizationServiceAccountPrefixByName(orgName, prefix string) (Warnings, error) {

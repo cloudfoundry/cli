@@ -29,11 +29,15 @@ var _ = Describe("Service Account Prefix Actions", func() {
 		Expect(prefix).To(Equal("acme-payments"))
 	})
 	It("creates an org and prefix in a single request", func() {
-		client.CreateOrganizationWithServiceAccountPrefixReturns(resources.Organization{GUID:"new-org"}, ccv3.Warnings{"warning"}, nil)
+		client.CreateOrganizationWithServiceAccountPrefixReturns(resources.Organization{GUID: "new-org"}, ccv3.Warnings{"warning"}, nil)
 		org, warnings, err := actor.CreateOrganizationWithServiceAccountPrefix("acme", "acme-payments")
-		Expect(err).NotTo(HaveOccurred()); Expect(org.GUID).To(Equal("new-org")); Expect(warnings).To(ConsistOf("warning"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(org.GUID).To(Equal("new-org"))
+		Expect(warnings).To(ConsistOf("warning"))
 		name, prefix := client.CreateOrganizationWithServiceAccountPrefixArgsForCall(0)
-		Expect(name).To(Equal("acme")); Expect(prefix).To(Equal("acme-payments")); Expect(client.CreateOrganizationCallCount()).To(BeZero())
+		Expect(name).To(Equal("acme"))
+		Expect(prefix).To(Equal("acme-payments"))
+		Expect(client.CreateOrganizationCallCount()).To(BeZero())
 	})
 	It("stops on an org lookup failure", func() {
 		client.GetOrganizationsReturns(nil, ccv3.Warnings{"warning"}, errors.New("lookup denied"))
