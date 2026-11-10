@@ -64,9 +64,10 @@ var _ = Describe("Service Account Prefix Command", func() {
 		Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
 	})
 	It("shows an allocated prefix in org detail", func() {
-		actor.GetOrganizationSummaryByNameReturns(v7action.OrganizationSummary{Organization:resources.Organization{Name:"acme", ServiceAccountPrefix:"acme-payments"}}, nil, nil)
-		show := OrgCommand{BaseCommand:cmd.BaseCommand}
-		show.RequiredArgs.Organization="acme"
-		Expect(show.Execute(nil)).To(Succeed()); Expect(testUI.Out).To(Say("service account prefix:.*acme-payments"))
+		actor.GetOrganizationSummaryByNameReturns(v7action.OrganizationSummary{Organization: resources.Organization{Name: "acme", ServiceAccountPrefix: "acme-payments"}}, nil, nil)
+		show := OrgCommand{BaseCommand: cmd.BaseCommand}
+		show.RequiredArgs.Organization = "acme"
+		Expect(show.Execute(nil)).To(Succeed())
+		Expect(testUI.Out).To(Say("service account prefix:.*acme-payments"))
 	})
 })
