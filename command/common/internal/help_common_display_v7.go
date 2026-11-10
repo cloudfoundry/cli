@@ -43,6 +43,7 @@ var CommonHelpCategoryList = []HelpCategory{
 			{"enable-service-account", "disable-service-account"},
 			{"bind-service-account", "unbind-service-account"},
 			{"entitle-service-account", "unentitle-service-account"},
+			{"set-org-service-account-prefix", ""},
 		},
 	},
 

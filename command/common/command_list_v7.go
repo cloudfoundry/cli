@@ -58,6 +58,7 @@ type commandList struct {
 	CreateService                      v7.CreateServiceCommand                      `command:"create-service" alias:"cs" description:"Create a service instance"`
 	CreateServiceAccount               v7.CreateServiceAccountCommand               `command:"create-service-account" description:"Create an org-owned service account entitled to the target space"`
 	EntitleServiceAccount              v7.EntitleServiceAccountCommand              `command:"entitle-service-account" description:"Entitle a space in the targeted org to use a service account"`
+	SetOrgServiceAccountPrefix         v7.SetOrgServiceAccountPrefixCommand         `command:"set-org-service-account-prefix" description:"Allocate an immutable service account prefix to an org (admin-only)"`
 	UnentitleServiceAccount            v7.UnentitleServiceAccountCommand            `command:"unentitle-service-account" description:"Remove a space's service account entitlement"`
 	CreateServiceBroker                v7.CreateServiceBrokerCommand                `command:"create-service-broker" alias:"csb" description:"Create a service broker"`
 	CreateServiceKey                   v7.CreateServiceKeyCommand                   `command:"create-service-key" alias:"csk" description:"Create key for a service instance"`
