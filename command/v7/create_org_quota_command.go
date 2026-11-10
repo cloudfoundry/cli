@@ -18,7 +18,7 @@ type CreateOrgQuotaCommand struct {
 	TotalRoutes           flag.IntegerLimit           `short:"r" description:"Total number of routes. -1 represents an unlimited amount. (Default: 0)."`
 	TotalReservedPorts    flag.IntegerLimit           `long:"reserved-route-ports" description:"Maximum number of routes that may be created with ports. -1 represents an unlimited amount. (Default: 0)."`
 	TotalServiceInstances flag.IntegerLimit           `short:"s" description:"Total number of service instances. -1 represents an unlimited amount. (Default: 0)."`
-	TotalServiceAccounts flag.IntegerLimit `long:"service-accounts" description:"Total live service accounts in an org; -1 is unlimited. Omitted uses the platform default."`
+	TotalServiceAccounts  flag.IntegerLimit           `long:"service-accounts" description:"Total live service accounts in an org; -1 is unlimited. Omitted uses the platform default."`
 	TotalLogVolume        flag.BytesWithUnlimited     `short:"l" description:"Total log volume per second all processes can have, in bytes (e.g. 128B, 4K, 1M). -1 represents an unlimited amount. (Default: -1)."`
 
 	usage           interface{} `usage:"CF_NAME create-org-quota ORG_QUOTA [-m TOTAL_MEMORY] [-i INSTANCE_MEMORY] [-r ROUTES] [-s SERVICE_INSTANCES] [-a APP_INSTANCES] [--allow-paid-service-plans] [--reserved-route-ports RESERVED_ROUTE_PORTS] [-l LOG_VOLUME]"`
@@ -45,6 +45,7 @@ func (cmd CreateOrgQuotaCommand) Execute(args []string) error {
 		})
 
 	warnings, err := cmd.Actor.CreateOrganizationQuota(orgQuotaName, v7action.QuotaLimits{
+		TotalServiceAccounts:  convertIntegerLimitFlagToNullInt(cmd.TotalServiceAccounts),
 		TotalMemoryInMB:       convertMegabytesFlagToNullInt(cmd.TotalMemory),
 		PerProcessMemoryInMB:  convertMegabytesFlagToNullInt(cmd.PerProcessMemory),
 		TotalInstances:        convertIntegerLimitFlagToNullInt(cmd.NumAppInstances),
