@@ -153,6 +153,21 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		Expect(run("unbind")).To(MatchError("user failed"))
 		Expect(actor.UnbindServiceAccountByAppNameAndSpaceCallCount()).To(BeZero())
 	})
+	It("shows entitled space names and GUIDs, retaining GUIDs for spaces the caller cannot list", func() {
+		actor.GetServiceAccountByNameAndOrganizationReturns(resources.ServiceAccount{Name: "worker", EntitledSpaces: resources.RelationshipList{GUIDs: []string{"visible-guid", "hidden-guid"}}}, nil, nil)
+		actor.GetOrganizationSpacesReturns([]resources.Space{{GUID: "visible-guid", Name: "development"}, {GUID: "unentitled-guid", Name: "unentitled"}}, v7action.Warnings{"space warning"}, nil)
+		Expect(run("show")).To(Succeed())
+		Expect(testUI.Out).To(Say("entitled spaces:"))
+		Expect(testUI.Out).To(Say("development.*visible-guid"))
+		Expect(testUI.Out).To(Say("hidden-guid"))
+		Expect(testUI.Out).NotTo(Say("unentitled"))
+		Expect(testUI.Err).To(Say("space warning"))
+	})
+	It("explains that binding shares existing grants across entitled spaces", func() {
+		Expect(run("bind")).To(Succeed())
+		Expect(testUI.Out).To(Say("every app using the account, in every entitled space"))
+		Expect(testUI.Out).To(Say("Assign the account before binding brokered services"))
+	})
 	DescribeTable("manages org accounts with no targeted space", func(operation string) {
 		config := base.Config.(*commandfakes.FakeConfig)
 		config.TargetedSpaceReturns(configv3.Space{})
