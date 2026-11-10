@@ -1,12 +1,12 @@
 package ccv3_test
 
 import (
-	"net/http"
-	. "code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccv3"
 	"code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccerror"
+	. "code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccv3"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/ghttp"
+	"net/http"
 )
 
 var _ = Describe("Service Account Prefix API", func() {
@@ -20,8 +20,10 @@ var _ = Describe("Service Account Prefix API", func() {
 		))
 		org, warnings, err := client.SetOrganizationServiceAccountPrefix("org-guid", "acme-payments")
 		Expect(err).NotTo(HaveOccurred())
-		Expect(org.ServiceAccountPrefix).To(Equal("acme-payments")); Expect(org.Suspended).To(BeTrue())
-		Expect(warnings).To(ConsistOf("warning")); Expect(server.ReceivedRequests()).To(HaveLen(1))
+		Expect(org.ServiceAccountPrefix).To(Equal("acme-payments"))
+		Expect(org.Suspended).To(BeTrue())
+		Expect(warnings).To(ConsistOf("warning"))
+		Expect(server.ReceivedRequests()).To(HaveLen(1))
 	})
 	It("returns allocation denial without success", func() {
 		server.AppendHandlers(RespondWith(http.StatusForbidden, `{"errors":[{"code":10003,"title":"CF-NotAuthorized","detail":"admin only"}]}`))

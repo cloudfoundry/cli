@@ -6,7 +6,16 @@ import (
 )
 
 func (client *Client) SetOrganizationServiceAccountPrefix(orgGUID, prefix string) (resources.Organization, Warnings, error) {
-	return resources.Organization{}, nil, nil
+	var org resources.Organization
+	_, warnings, err := client.MakeRequest(RequestParams{
+		RequestName: internal.PatchOrganizationRequest,
+		URIParams:   internal.Params{"organization_guid": orgGUID},
+		RequestBody: struct {
+			Prefix string `json:"service_account_prefix"`
+		}{prefix},
+		ResponseBody: &org,
+	})
+	return org, warnings, err
 }
 
 func (client *Client) CreateOrganization(orgName string) (resources.Organization, Warnings, error) {

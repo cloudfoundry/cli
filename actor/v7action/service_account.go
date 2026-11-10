@@ -9,7 +9,12 @@ import (
 )
 
 func (actor Actor) SetOrganizationServiceAccountPrefixByName(orgName, prefix string) (Warnings, error) {
-	return nil, nil
+	org, warnings, err := actor.GetOrganizationByName(orgName)
+	if err != nil {
+		return warnings, err
+	}
+	_, mutationWarnings, err := actor.CloudControllerClient.SetOrganizationServiceAccountPrefix(org.GUID, prefix)
+	return append(warnings, mutationWarnings...), err
 }
 
 func (actor Actor) SetServiceAccountSpaceEntitlement(name, spaceName, orgGUID string, entitled bool) (Warnings, error) {

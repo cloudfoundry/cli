@@ -1,13 +1,13 @@
 package v7_test
 
 import (
-	"errors"
 	"code.cloudfoundry.org/cli/v9/actor/v7action"
 	"code.cloudfoundry.org/cli/v9/command/commandfakes"
 	. "code.cloudfoundry.org/cli/v9/command/v7"
 	"code.cloudfoundry.org/cli/v9/command/v7/v7fakes"
 	"code.cloudfoundry.org/cli/v9/util/configv3"
 	"code.cloudfoundry.org/cli/v9/util/ui"
+	"errors"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gbytes"
@@ -19,27 +19,36 @@ var _ = Describe("Service Account Prefix Command", func() {
 	var shared *commandfakes.FakeSharedActor
 	var testUI *ui.UI
 	BeforeEach(func() {
-		actor = new(v7fakes.FakeActor); shared = new(commandfakes.FakeSharedActor)
-		actor.GetCurrentUserReturns(configv3.User{Name:"admin"}, nil)
+		actor = new(v7fakes.FakeActor)
+		shared = new(commandfakes.FakeSharedActor)
+		actor.GetCurrentUserReturns(configv3.User{Name: "admin"}, nil)
 		testUI = ui.NewTestUI(nil, NewBuffer(), NewBuffer())
-		cmd = SetOrgServiceAccountPrefixCommand{BaseCommand:BaseCommand{Actor:actor, SharedActor:shared, Config:new(commandfakes.FakeConfig), UI:testUI}}
+		cmd = SetOrgServiceAccountPrefixCommand{BaseCommand: BaseCommand{Actor: actor, SharedActor: shared, Config: new(commandfakes.FakeConfig), UI: testUI}}
 		cmd.RequiredArgs.Organization, cmd.RequiredArgs.Prefix = "acme", "acme-payments"
 	})
 	It("allocates for an explicit org without a target and explains permanence", func() {
 		actor.SetOrganizationServiceAccountPrefixByNameReturns(v7action.Warnings{"warning"}, nil)
-		Expect(cmd.Execute(nil)).To(Succeed()); Expect(shared.CheckTargetCallCount()).To(Equal(1))
+		Expect(cmd.Execute(nil)).To(Succeed())
+		Expect(shared.CheckTargetCallCount()).To(Equal(1))
 		orgTarget, spaceTarget := shared.CheckTargetArgsForCall(0)
-		Expect(orgTarget).To(BeFalse()); Expect(spaceTarget).To(BeFalse())
+		Expect(orgTarget).To(BeFalse())
+		Expect(spaceTarget).To(BeFalse())
 		org, prefix := actor.SetOrganizationServiceAccountPrefixByNameArgsForCall(0)
-		Expect(org).To(Equal("acme")); Expect(prefix).To(Equal("acme-payments"))
-		Expect(testUI.Out).To(Say("cannot be renamed, cleared or reassigned")); Expect(testUI.Out).To(Say("OK")); Expect(testUI.Err).To(Say("warning"))
+		Expect(org).To(Equal("acme"))
+		Expect(prefix).To(Equal("acme-payments"))
+		Expect(testUI.Out).To(Say("cannot be renamed, cleared or reassigned"))
+		Expect(testUI.Out).To(Say("OK"))
+		Expect(testUI.Err).To(Say("warning"))
 	})
 	It("propagates allocation rejection without success", func() {
 		actor.SetOrganizationServiceAccountPrefixByNameReturns(v7action.Warnings{"warning"}, errors.New("prefix reserved"))
-		Expect(cmd.Execute(nil)).To(MatchError("prefix reserved")); Expect(testUI.Out).NotTo(Say("OK")); Expect(testUI.Err).To(Say("warning"))
+		Expect(cmd.Execute(nil)).To(MatchError("prefix reserved"))
+		Expect(testUI.Out).NotTo(Say("OK"))
+		Expect(testUI.Err).To(Say("warning"))
 	})
 	It("requires login before allocating", func() {
 		shared.CheckTargetReturns(errors.New("not logged in"))
-		Expect(cmd.Execute(nil)).To(MatchError("not logged in")); Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
+		Expect(cmd.Execute(nil)).To(MatchError("not logged in"))
+		Expect(actor.SetOrganizationServiceAccountPrefixByNameCallCount()).To(BeZero())
 	})
 })

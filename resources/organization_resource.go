@@ -9,7 +9,7 @@ type Organization struct {
 	// GUID is the unique organization identifier.
 	GUID string `json:"guid,omitempty"`
 	// Name is the name of the organization.
-	Name string `json:"name"`
+	Name                 string `json:"name"`
 	ServiceAccountPrefix string `json:"service_account_prefix,omitempty"`
 	// QuotaGUID is the GUID of the organization Quota applied to this Organization
 	QuotaGUID string `json:"-"`
