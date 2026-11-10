@@ -64,6 +64,11 @@ var _ = Describe("Service Account Route Policy Commands", func() {
 		Expect(actor.AddRoutePolicyCallCount()).To(BeZero())
 		Expect(testUI.Err).To(Say("warning"))
 	})
+	DescribeTable("rejects legacy or malformed resolved account identities", func(clientID string) {
+		actor.GetServiceAccountByNameAndOrganizationReturns(resources.ServiceAccount{ClientID: clientID}, nil, nil)
+		Expect(run(false, RoutePolicySourceFlags{SourceServiceAccount: "worker"})).NotTo(Succeed())
+		Expect(actor.AddRoutePolicyCallCount()).To(BeZero())
+	}, Entry("legacy", "cf:service-account:worker"), Entry("missing", ""), Entry("malformed", "cf:service-account:UPPER:worker"))
 	DescribeTable("rejects account source combinations before any lookup", func(flags RoutePolicySourceFlags) {
 		flags.SourceServiceAccount = "worker"
 		Expect(run(false, flags)).NotTo(Succeed())

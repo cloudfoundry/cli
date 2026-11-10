@@ -2,6 +2,7 @@ package v7_test
 
 import (
 	"code.cloudfoundry.org/cli/v9/actor/v7action"
+	"code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccerror"
 	"code.cloudfoundry.org/cli/v9/command/commandfakes"
 	. "code.cloudfoundry.org/cli/v9/command/v7"
 	"code.cloudfoundry.org/cli/v9/command/v7/v7fakes"
@@ -69,5 +70,13 @@ var _ = Describe("Service Account Prefix Command", func() {
 		show.RequiredArgs.Organization = "acme"
 		Expect(show.Execute(nil)).To(Succeed())
 		Expect(testUI.Out).To(Say("service account prefix:.*acme-payments"))
+	})
+	It("does not report successful allocation when the org name already exists", func() {
+		denied := ccerror.OrganizationNameTakenError{}
+		actor.CreateOrganizationWithServiceAccountPrefixReturns(resources.Organization{}, nil, denied)
+		create := CreateOrgCommand{BaseCommand: cmd.BaseCommand, ServiceAccountPrefix: "acme-payments"}
+		create.RequiredArgs.Organization = "acme"
+		Expect(create.Execute(nil)).To(MatchError(denied))
+		Expect(testUI.Out).NotTo(Say("OK"))
 	})
 })
