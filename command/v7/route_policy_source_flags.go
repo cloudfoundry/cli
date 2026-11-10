@@ -12,6 +12,7 @@ import (
 // RoutePolicySourceFlags holds the mutually exclusive source-resolution flags
 // shared between add-route-policy and remove-route-policy.
 type RoutePolicySourceFlags struct {
+	SourceServiceAccount string `long:"source-service-account" description:"Service account name in the targeted org (resolves to its qualified source)"`
 	SourceApp   string `long:"source-app" description:"App name to identify the source (resolves to GUID)"`
 	SourceSpace string `long:"source-space" description:"Space name to identify the source (by name) or specify the space for --source-app"`
 	SourceOrg   string `long:"source-org" description:"Org name to identify the source (by name) or specify the org for --source-space/--source-app"`
