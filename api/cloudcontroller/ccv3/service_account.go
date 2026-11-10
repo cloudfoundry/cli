@@ -6,7 +6,13 @@ import (
 )
 
 func (client *Client) UpdateServiceAccountSpaceEntitlement(accountGUID, spaceGUID string, entitled bool) (Warnings, error) {
-	return nil, nil
+	params := RequestParams{RequestName: internal.DeleteServiceAccountSpaceRequest, URIParams: internal.Params{"service_account_guid": accountGUID, "space_guid": spaceGUID}}
+	if entitled {
+		params.RequestName = internal.PostServiceAccountSpacesRequest
+		params.RequestBody = resources.RelationshipList{GUIDs: []string{spaceGUID}}
+	}
+	_, warnings, err := client.MakeRequest(params)
+	return warnings, err
 }
 
 func (client *Client) GetServiceAccount(guid string) (resources.ServiceAccount, Warnings, error) {

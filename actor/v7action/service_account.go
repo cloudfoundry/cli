@@ -9,7 +9,17 @@ import (
 )
 
 func (actor Actor) SetServiceAccountSpaceEntitlement(name, spaceName, orgGUID string, entitled bool) (Warnings, error) {
-	return nil, nil
+	account, warnings, err := actor.GetServiceAccountByNameAndOrganization(name, orgGUID)
+	if err != nil {
+		return warnings, err
+	}
+	space, spaceWarnings, err := actor.GetSpaceByNameAndOrganization(spaceName, orgGUID)
+	warnings = append(warnings, spaceWarnings...)
+	if err != nil {
+		return warnings, err
+	}
+	mutationWarnings, err := actor.CloudControllerClient.UpdateServiceAccountSpaceEntitlement(account.GUID, space.GUID, entitled)
+	return append(warnings, mutationWarnings...), err
 }
 
 func (actor Actor) GetServiceAccountByNameAndOrganization(name, orgGUID string) (resources.ServiceAccount, Warnings, error) {

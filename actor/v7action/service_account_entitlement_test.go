@@ -1,11 +1,11 @@
 package v7action_test
 
 import (
-	"errors"
 	. "code.cloudfoundry.org/cli/v9/actor/v7action"
 	"code.cloudfoundry.org/cli/v9/actor/v7action/v7actionfakes"
 	"code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccv3"
 	"code.cloudfoundry.org/cli/v9/resources"
+	"errors"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
@@ -34,13 +34,18 @@ var _ = Describe("Service Account Entitlement Actions", func() {
 	}, Entry("entitle", true), Entry("unentitle", false))
 	DescribeTable("stops on lookup failure and propagates CAPI permission or in-use failures", func(stage string) {
 		switch stage {
-		case "account": client.GetServiceAccountsReturns(nil, ccv3.Warnings{"warning"}, errors.New("denied"))
-		case "space": client.GetSpacesReturns(nil, ccv3.IncludedResources{}, ccv3.Warnings{"warning"}, errors.New("denied"))
-		case "mutation": client.UpdateServiceAccountSpaceEntitlementReturns(ccv3.Warnings{"warning"}, errors.New("denied"))
+		case "account":
+			client.GetServiceAccountsReturns(nil, ccv3.Warnings{"warning"}, errors.New("denied"))
+		case "space":
+			client.GetSpacesReturns(nil, ccv3.IncludedResources{}, ccv3.Warnings{"warning"}, errors.New("denied"))
+		case "mutation":
+			client.UpdateServiceAccountSpaceEntitlementReturns(ccv3.Warnings{"warning"}, errors.New("denied"))
 		}
 		warnings, err := actor.SetServiceAccountSpaceEntitlement("worker", "destination", "org-guid", false)
 		Expect(err).To(MatchError("denied"))
 		Expect(warnings).To(ContainElement("warning"))
-		if stage != "mutation" { Expect(client.UpdateServiceAccountSpaceEntitlementCallCount()).To(BeZero()) }
+		if stage != "mutation" {
+			Expect(client.UpdateServiceAccountSpaceEntitlementCallCount()).To(BeZero())
+		}
 	}, Entry("account", "account"), Entry("space", "space"), Entry("mutation", "mutation"))
 })

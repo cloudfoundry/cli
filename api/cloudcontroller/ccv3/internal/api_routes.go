@@ -10,6 +10,8 @@ import "net/http"
 // /v3/organizations/:organization_guid is GetOrganization).
 const (
 	GetServiceAccountRequest                                    = "GetServiceAccount"
+	PostServiceAccountSpacesRequest                             = "PostServiceAccountSpaces"
+	DeleteServiceAccountSpaceRequest                            = "DeleteServiceAccountSpace"
 	DeleteServiceAccountRequest                                 = "DeleteServiceAccount"
 	PatchServiceAccountRequest                                  = "PatchServiceAccount"
 	PatchApplicationServiceAccountRequest                       = "PatchApplicationServiceAccount"
@@ -261,6 +263,8 @@ var APIRoutes = map[string]Route{
 	GetIsolationSegmentsRequest:                                 {Path: "/v3/isolation_segments", Method: http.MethodGet},
 	PostIsolationSegmentsRequest:                                {Path: "/v3/isolation_segments", Method: http.MethodPost},
 	PostServiceAccountsRequest:                                  {Path: "/v3/service_accounts", Method: http.MethodPost},
+	PostServiceAccountSpacesRequest:                             {Path: "/v3/service_accounts/:service_account_guid/relationships/spaces", Method: http.MethodPost},
+	DeleteServiceAccountSpaceRequest:                            {Path: "/v3/service_accounts/:service_account_guid/relationships/spaces/:space_guid", Method: http.MethodDelete},
 	GetServiceAccountsRequest:                                   {Path: "/v3/service_accounts", Method: http.MethodGet},
 	GetServiceAccountRequest:                                    {Path: "/v3/service_accounts/:service_account_guid", Method: http.MethodGet},
 	DeleteServiceAccountRequest:                                 {Path: "/v3/service_accounts/:service_account_guid", Method: http.MethodDelete},
