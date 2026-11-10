@@ -8,6 +8,10 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (actor Actor) SetOrganizationServiceAccountPrefixByName(orgName, prefix string) (Warnings, error) {
+	return nil, nil
+}
+
 func (actor Actor) SetServiceAccountSpaceEntitlement(name, spaceName, orgGUID string, entitled bool) (Warnings, error) {
 	account, warnings, err := actor.GetServiceAccountByNameAndOrganization(name, orgGUID)
 	if err != nil {

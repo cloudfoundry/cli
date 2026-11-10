@@ -14,6 +14,7 @@ import (
 
 // CloudControllerClient is the interface to the cloud controller V3 API.
 type CloudControllerClient interface {
+	SetOrganizationServiceAccountPrefix(orgGUID, prefix string) (resources.Organization, ccv3.Warnings, error)
 	UpdateServiceAccountSpaceEntitlement(accountGUID, spaceGUID string, entitled bool) (ccv3.Warnings, error)
 	GetServiceAccount(guid string) (resources.ServiceAccount, ccv3.Warnings, error)
 	DeleteServiceAccount(guid string) (ccv3.JobURL, ccv3.Warnings, error)

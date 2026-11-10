@@ -5,6 +5,10 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (client *Client) SetOrganizationServiceAccountPrefix(orgGUID, prefix string) (resources.Organization, Warnings, error) {
+	return resources.Organization{}, nil, nil
+}
+
 func (client *Client) CreateOrganization(orgName string) (resources.Organization, Warnings, error) {
 	org := resources.Organization{Name: orgName}
 	var responseBody resources.Organization

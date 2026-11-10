@@ -2662,6 +2662,17 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
+	SetOrganizationServiceAccountPrefixByNameStub        func(string, string) (v7action.Warnings, error)
+	setOrganizationServiceAccountPrefixByNameMutex       sync.RWMutex
+	setOrganizationServiceAccountPrefixByNameArgsForCall []FakeActorSetOrganizationServiceAccountPrefixByNameArgs
+	setOrganizationServiceAccountPrefixByNameReturns     struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	setOrganizationServiceAccountPrefixByNameReturnsOnCall map[int]struct {
+		result1 v7action.Warnings
+		result2 error
+	}
 	SetServiceAccountEnabledByNameAndOrganizationStub        func(string, string, bool) (v7action.Warnings, error)
 	setServiceAccountEnabledByNameAndOrganizationMutex       sync.RWMutex
 	setServiceAccountEnabledByNameAndOrganizationArgsForCall []FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs
@@ -4466,6 +4477,12 @@ type FakeActorSetEnvironmentVariableGroupArgs struct {
 
 // FakeActorSetOrganizationDefaultIsolationSegmentArgs holds the arguments of one call to SetOrganizationDefaultIsolationSegment.
 type FakeActorSetOrganizationDefaultIsolationSegmentArgs struct {
+	Arg1 string
+	Arg2 string
+}
+
+// FakeActorSetOrganizationServiceAccountPrefixByNameArgs holds the arguments of one call to SetOrganizationServiceAccountPrefixByName.
+type FakeActorSetOrganizationServiceAccountPrefixByNameArgs struct {
 	Arg1 string
 	Arg2 string
 }
@@ -19993,6 +20010,76 @@ func (fake *FakeActor) SetOrganizationDefaultIsolationSegmentReturnsOnCall(i int
 		})
 	}
 	fake.setOrganizationDefaultIsolationSegmentReturnsOnCall[i] = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByName(arg1 string, arg2 string) (v7action.Warnings, error) {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.Lock()
+	ret, specificReturn := fake.setOrganizationServiceAccountPrefixByNameReturnsOnCall[len(fake.setOrganizationServiceAccountPrefixByNameArgsForCall)]
+	fake.setOrganizationServiceAccountPrefixByNameArgsForCall = append(fake.setOrganizationServiceAccountPrefixByNameArgsForCall, FakeActorSetOrganizationServiceAccountPrefixByNameArgs{arg1, arg2})
+	stub := fake.SetOrganizationServiceAccountPrefixByNameStub
+	fakeReturns := fake.setOrganizationServiceAccountPrefixByNameReturns
+	fake.recordInvocation("SetOrganizationServiceAccountPrefixByName", []interface{}{arg1, arg2})
+	fake.setOrganizationServiceAccountPrefixByNameMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameCallCount() int {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.RLock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.RUnlock()
+	return len(fake.setOrganizationServiceAccountPrefixByNameArgsForCall)
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameCalls(stub func(string, string) (v7action.Warnings, error)) {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.Lock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.Unlock()
+	fake.SetOrganizationServiceAccountPrefixByNameStub = stub
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameArgsForCall(i int) (string, string) {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.RLock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.RUnlock()
+	argsForCall := fake.setOrganizationServiceAccountPrefixByNameArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameArgs() []FakeActorSetOrganizationServiceAccountPrefixByNameArgs {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.RLock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.RUnlock()
+	args := make([]FakeActorSetOrganizationServiceAccountPrefixByNameArgs, len(fake.setOrganizationServiceAccountPrefixByNameArgsForCall))
+	copy(args, fake.setOrganizationServiceAccountPrefixByNameArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameReturns(result1 v7action.Warnings, result2 error) {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.Lock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.Unlock()
+	fake.SetOrganizationServiceAccountPrefixByNameStub = nil
+	fake.setOrganizationServiceAccountPrefixByNameReturns = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetOrganizationServiceAccountPrefixByNameReturnsOnCall(i int, result1 v7action.Warnings, result2 error) {
+	fake.setOrganizationServiceAccountPrefixByNameMutex.Lock()
+	defer fake.setOrganizationServiceAccountPrefixByNameMutex.Unlock()
+	fake.SetOrganizationServiceAccountPrefixByNameStub = nil
+	if fake.setOrganizationServiceAccountPrefixByNameReturnsOnCall == nil {
+		fake.setOrganizationServiceAccountPrefixByNameReturnsOnCall = make(map[int]struct {
+			result1 v7action.Warnings
+			result2 error
+		})
+	}
+	fake.setOrganizationServiceAccountPrefixByNameReturnsOnCall[i] = struct {
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}
