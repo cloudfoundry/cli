@@ -1,7 +1,9 @@
 package v7
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 
 	"code.cloudfoundry.org/cli/v9/actor/v7action"
 	"code.cloudfoundry.org/cli/v9/util/ui"
@@ -68,6 +70,25 @@ func (cmd ServiceAccountCommand) Execute(args []string) error {
 	if err != nil {
 		return err
 	}
+	spaceNames := map[string]string{}
+	if len(account.EntitledSpaces.GUIDs) > 0 {
+		spaces, spaceWarnings, err := cmd.Actor.GetOrganizationSpaces(cmd.Config.TargetedOrganization().GUID)
+		cmd.UI.DisplayWarnings(spaceWarnings)
+		if err != nil {
+			return err
+		}
+		for _, space := range spaces {
+			spaceNames[space.GUID] = space.Name
+		}
+	}
+	var entitlements []string
+	for _, guid := range account.EntitledSpaces.GUIDs {
+		if name := spaceNames[guid]; name != "" {
+			entitlements = append(entitlements, fmt.Sprintf("%s (%s)", name, guid))
+		} else {
+			entitlements = append(entitlements, guid)
+		}
+	}
 	cmd.UI.DisplayNewline()
 	cmd.UI.DisplayTableWithHeader("", [][]string{
 		{cmd.UI.TranslateText("name:"), account.Name},
@@ -77,6 +98,7 @@ func (cmd ServiceAccountCommand) Execute(args []string) error {
 		{cmd.UI.TranslateText("status:"), account.Status},
 		{cmd.UI.TranslateText("client id:"), account.ClientID},
 		{cmd.UI.TranslateText("certificate DNS SAN:"), account.CertificateDNSSAN},
+		{cmd.UI.TranslateText("entitled spaces:"), strings.Join(entitlements, ", ")},
 	}, ui.DefaultTableSpacePadding)
 	return nil
 }
@@ -122,6 +144,7 @@ func (cmd BindServiceAccountCommand) Execute(args []string) error {
 	if err := cmd.serviceAccountResult(warnings, err, "Roles are not granted by binding."); err != nil {
 		return err
 	}
+	cmd.UI.DisplayText("Access granted to this account applies to every app using the account, in every entitled space. Assign the account before binding brokered services; existing service bindings must be rebound to change identity.")
 	cmd.serviceAccountRestartGuidance(cmd.RequiredArgs.AppName)
 	return nil
 }
