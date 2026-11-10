@@ -639,6 +639,17 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
+	DeleteServiceAccountByNameAndOrganizationStub        func(string, string) (v7action.Warnings, error)
+	deleteServiceAccountByNameAndOrganizationMutex       sync.RWMutex
+	deleteServiceAccountByNameAndOrganizationArgsForCall []FakeActorDeleteServiceAccountByNameAndOrganizationArgs
+	deleteServiceAccountByNameAndOrganizationReturns     struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	deleteServiceAccountByNameAndOrganizationReturnsOnCall map[int]struct {
+		result1 v7action.Warnings
+		result2 error
+	}
 	DeleteServiceAccountByNameAndSpaceStub        func(string, string) (v7action.Warnings, error)
 	deleteServiceAccountByNameAndSpaceMutex       sync.RWMutex
 	deleteServiceAccountByNameAndSpaceArgsForCall []FakeActorDeleteServiceAccountByNameAndSpaceArgs
@@ -1774,6 +1785,19 @@ type FakeActor struct {
 		result2 v7action.Warnings
 		result3 error
 	}
+	GetServiceAccountByNameAndOrganizationStub        func(string, string) (resources.ServiceAccount, v7action.Warnings, error)
+	getServiceAccountByNameAndOrganizationMutex       sync.RWMutex
+	getServiceAccountByNameAndOrganizationArgsForCall []FakeActorGetServiceAccountByNameAndOrganizationArgs
+	getServiceAccountByNameAndOrganizationReturns     struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
+	getServiceAccountByNameAndOrganizationReturnsOnCall map[int]struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
 	GetServiceAccountByNameAndSpaceStub        func(string, string) (resources.ServiceAccount, v7action.Warnings, error)
 	getServiceAccountByNameAndSpaceMutex       sync.RWMutex
 	getServiceAccountByNameAndSpaceArgsForCall []FakeActorGetServiceAccountByNameAndSpaceArgs
@@ -1784,6 +1808,19 @@ type FakeActor struct {
 	}
 	getServiceAccountByNameAndSpaceReturnsOnCall map[int]struct {
 		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
+	GetServiceAccountsInOrganizationStub        func(string) ([]resources.ServiceAccount, v7action.Warnings, error)
+	getServiceAccountsInOrganizationMutex       sync.RWMutex
+	getServiceAccountsInOrganizationArgsForCall []FakeActorGetServiceAccountsInOrganizationArgs
+	getServiceAccountsInOrganizationReturns     struct {
+		result1 []resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}
+	getServiceAccountsInOrganizationReturnsOnCall map[int]struct {
+		result1 []resources.ServiceAccount
 		result2 v7action.Warnings
 		result3 error
 	}
@@ -2609,6 +2646,17 @@ type FakeActor struct {
 		result2 error
 	}
 	setOrganizationDefaultIsolationSegmentReturnsOnCall map[int]struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	SetServiceAccountEnabledByNameAndOrganizationStub        func(string, string, bool) (v7action.Warnings, error)
+	setServiceAccountEnabledByNameAndOrganizationMutex       sync.RWMutex
+	setServiceAccountEnabledByNameAndOrganizationArgsForCall []FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs
+	setServiceAccountEnabledByNameAndOrganizationReturns     struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	setServiceAccountEnabledByNameAndOrganizationReturnsOnCall map[int]struct {
 		result1 v7action.Warnings
 		result2 error
 	}
@@ -3529,6 +3577,12 @@ type FakeActorDeleteSecurityGroupArgs struct {
 	Arg1 string
 }
 
+// FakeActorDeleteServiceAccountByNameAndOrganizationArgs holds the arguments of one call to DeleteServiceAccountByNameAndOrganization.
+type FakeActorDeleteServiceAccountByNameAndOrganizationArgs struct {
+	Arg1 string
+	Arg2 string
+}
+
 // FakeActorDeleteServiceAccountByNameAndSpaceArgs holds the arguments of one call to DeleteServiceAccountByNameAndSpace.
 type FakeActorDeleteServiceAccountByNameAndSpaceArgs struct {
 	Arg1 string
@@ -3983,10 +4037,21 @@ type FakeActorGetServiceAccessArgs struct {
 	Arg3 string
 }
 
+// FakeActorGetServiceAccountByNameAndOrganizationArgs holds the arguments of one call to GetServiceAccountByNameAndOrganization.
+type FakeActorGetServiceAccountByNameAndOrganizationArgs struct {
+	Arg1 string
+	Arg2 string
+}
+
 // FakeActorGetServiceAccountByNameAndSpaceArgs holds the arguments of one call to GetServiceAccountByNameAndSpace.
 type FakeActorGetServiceAccountByNameAndSpaceArgs struct {
 	Arg1 string
 	Arg2 string
+}
+
+// FakeActorGetServiceAccountsInOrganizationArgs holds the arguments of one call to GetServiceAccountsInOrganization.
+type FakeActorGetServiceAccountsInOrganizationArgs struct {
+	Arg1 string
 }
 
 // FakeActorGetServiceAccountsInSpaceArgs holds the arguments of one call to GetServiceAccountsInSpace.
@@ -4372,6 +4437,13 @@ type FakeActorSetEnvironmentVariableGroupArgs struct {
 type FakeActorSetOrganizationDefaultIsolationSegmentArgs struct {
 	Arg1 string
 	Arg2 string
+}
+
+// FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs holds the arguments of one call to SetServiceAccountEnabledByNameAndOrganization.
+type FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs struct {
+	Arg1 string
+	Arg2 string
+	Arg3 bool
 }
 
 // FakeActorSetServiceAccountEnabledByNameAndSpaceArgs holds the arguments of one call to SetServiceAccountEnabledByNameAndSpace.
@@ -8439,6 +8511,76 @@ func (fake *FakeActor) DeleteSecurityGroupReturnsOnCall(i int, result1 v7action.
 		})
 	}
 	fake.deleteSecurityGroupReturnsOnCall[i] = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganization(arg1 string, arg2 string) (v7action.Warnings, error) {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.Lock()
+	ret, specificReturn := fake.deleteServiceAccountByNameAndOrganizationReturnsOnCall[len(fake.deleteServiceAccountByNameAndOrganizationArgsForCall)]
+	fake.deleteServiceAccountByNameAndOrganizationArgsForCall = append(fake.deleteServiceAccountByNameAndOrganizationArgsForCall, FakeActorDeleteServiceAccountByNameAndOrganizationArgs{arg1, arg2})
+	stub := fake.DeleteServiceAccountByNameAndOrganizationStub
+	fakeReturns := fake.deleteServiceAccountByNameAndOrganizationReturns
+	fake.recordInvocation("DeleteServiceAccountByNameAndOrganization", []interface{}{arg1, arg2})
+	fake.deleteServiceAccountByNameAndOrganizationMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationCallCount() int {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.RUnlock()
+	return len(fake.deleteServiceAccountByNameAndOrganizationArgsForCall)
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationCalls(stub func(string, string) (v7action.Warnings, error)) {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.DeleteServiceAccountByNameAndOrganizationStub = stub
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationArgsForCall(i int) (string, string) {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.RUnlock()
+	argsForCall := fake.deleteServiceAccountByNameAndOrganizationArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationArgs() []FakeActorDeleteServiceAccountByNameAndOrganizationArgs {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.RUnlock()
+	args := make([]FakeActorDeleteServiceAccountByNameAndOrganizationArgs, len(fake.deleteServiceAccountByNameAndOrganizationArgsForCall))
+	copy(args, fake.deleteServiceAccountByNameAndOrganizationArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationReturns(result1 v7action.Warnings, result2 error) {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.DeleteServiceAccountByNameAndOrganizationStub = nil
+	fake.deleteServiceAccountByNameAndOrganizationReturns = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) DeleteServiceAccountByNameAndOrganizationReturnsOnCall(i int, result1 v7action.Warnings, result2 error) {
+	fake.deleteServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.deleteServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.DeleteServiceAccountByNameAndOrganizationStub = nil
+	if fake.deleteServiceAccountByNameAndOrganizationReturnsOnCall == nil {
+		fake.deleteServiceAccountByNameAndOrganizationReturnsOnCall = make(map[int]struct {
+			result1 v7action.Warnings
+			result2 error
+		})
+	}
+	fake.deleteServiceAccountByNameAndOrganizationReturnsOnCall[i] = struct {
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}
@@ -14748,6 +14890,79 @@ func (fake *FakeActor) GetServiceAccessReturnsOnCall(i int, result1 []v7action.S
 	}{result1, result2, result3}
 }
 
+func (fake *FakeActor) GetServiceAccountByNameAndOrganization(arg1 string, arg2 string) (resources.ServiceAccount, v7action.Warnings, error) {
+	fake.getServiceAccountByNameAndOrganizationMutex.Lock()
+	ret, specificReturn := fake.getServiceAccountByNameAndOrganizationReturnsOnCall[len(fake.getServiceAccountByNameAndOrganizationArgsForCall)]
+	fake.getServiceAccountByNameAndOrganizationArgsForCall = append(fake.getServiceAccountByNameAndOrganizationArgsForCall, FakeActorGetServiceAccountByNameAndOrganizationArgs{arg1, arg2})
+	stub := fake.GetServiceAccountByNameAndOrganizationStub
+	fakeReturns := fake.getServiceAccountByNameAndOrganizationReturns
+	fake.recordInvocation("GetServiceAccountByNameAndOrganization", []interface{}{arg1, arg2})
+	fake.getServiceAccountByNameAndOrganizationMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2, ret.result3
+	}
+	return fakeReturns.result1, fakeReturns.result2, fakeReturns.result3
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationCallCount() int {
+	fake.getServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.RUnlock()
+	return len(fake.getServiceAccountByNameAndOrganizationArgsForCall)
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationCalls(stub func(string, string) (resources.ServiceAccount, v7action.Warnings, error)) {
+	fake.getServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.GetServiceAccountByNameAndOrganizationStub = stub
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationArgsForCall(i int) (string, string) {
+	fake.getServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.RUnlock()
+	argsForCall := fake.getServiceAccountByNameAndOrganizationArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationArgs() []FakeActorGetServiceAccountByNameAndOrganizationArgs {
+	fake.getServiceAccountByNameAndOrganizationMutex.RLock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.RUnlock()
+	args := make([]FakeActorGetServiceAccountByNameAndOrganizationArgs, len(fake.getServiceAccountByNameAndOrganizationArgsForCall))
+	copy(args, fake.getServiceAccountByNameAndOrganizationArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationReturns(result1 resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.getServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.GetServiceAccountByNameAndOrganizationStub = nil
+	fake.getServiceAccountByNameAndOrganizationReturns = struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeActor) GetServiceAccountByNameAndOrganizationReturnsOnCall(i int, result1 resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.getServiceAccountByNameAndOrganizationMutex.Lock()
+	defer fake.getServiceAccountByNameAndOrganizationMutex.Unlock()
+	fake.GetServiceAccountByNameAndOrganizationStub = nil
+	if fake.getServiceAccountByNameAndOrganizationReturnsOnCall == nil {
+		fake.getServiceAccountByNameAndOrganizationReturnsOnCall = make(map[int]struct {
+			result1 resources.ServiceAccount
+			result2 v7action.Warnings
+			result3 error
+		})
+	}
+	fake.getServiceAccountByNameAndOrganizationReturnsOnCall[i] = struct {
+		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
 func (fake *FakeActor) GetServiceAccountByNameAndSpace(arg1 string, arg2 string) (resources.ServiceAccount, v7action.Warnings, error) {
 	fake.getServiceAccountByNameAndSpaceMutex.Lock()
 	ret, specificReturn := fake.getServiceAccountByNameAndSpaceReturnsOnCall[len(fake.getServiceAccountByNameAndSpaceArgsForCall)]
@@ -14816,6 +15031,79 @@ func (fake *FakeActor) GetServiceAccountByNameAndSpaceReturnsOnCall(i int, resul
 	}
 	fake.getServiceAccountByNameAndSpaceReturnsOnCall[i] = struct {
 		result1 resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganization(arg1 string) ([]resources.ServiceAccount, v7action.Warnings, error) {
+	fake.getServiceAccountsInOrganizationMutex.Lock()
+	ret, specificReturn := fake.getServiceAccountsInOrganizationReturnsOnCall[len(fake.getServiceAccountsInOrganizationArgsForCall)]
+	fake.getServiceAccountsInOrganizationArgsForCall = append(fake.getServiceAccountsInOrganizationArgsForCall, FakeActorGetServiceAccountsInOrganizationArgs{arg1})
+	stub := fake.GetServiceAccountsInOrganizationStub
+	fakeReturns := fake.getServiceAccountsInOrganizationReturns
+	fake.recordInvocation("GetServiceAccountsInOrganization", []interface{}{arg1})
+	fake.getServiceAccountsInOrganizationMutex.Unlock()
+	if stub != nil {
+		return stub(arg1)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2, ret.result3
+	}
+	return fakeReturns.result1, fakeReturns.result2, fakeReturns.result3
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationCallCount() int {
+	fake.getServiceAccountsInOrganizationMutex.RLock()
+	defer fake.getServiceAccountsInOrganizationMutex.RUnlock()
+	return len(fake.getServiceAccountsInOrganizationArgsForCall)
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationCalls(stub func(string) ([]resources.ServiceAccount, v7action.Warnings, error)) {
+	fake.getServiceAccountsInOrganizationMutex.Lock()
+	defer fake.getServiceAccountsInOrganizationMutex.Unlock()
+	fake.GetServiceAccountsInOrganizationStub = stub
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationArgsForCall(i int) string {
+	fake.getServiceAccountsInOrganizationMutex.RLock()
+	defer fake.getServiceAccountsInOrganizationMutex.RUnlock()
+	argsForCall := fake.getServiceAccountsInOrganizationArgsForCall[i]
+	return argsForCall.Arg1
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationArgs() []FakeActorGetServiceAccountsInOrganizationArgs {
+	fake.getServiceAccountsInOrganizationMutex.RLock()
+	defer fake.getServiceAccountsInOrganizationMutex.RUnlock()
+	args := make([]FakeActorGetServiceAccountsInOrganizationArgs, len(fake.getServiceAccountsInOrganizationArgsForCall))
+	copy(args, fake.getServiceAccountsInOrganizationArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationReturns(result1 []resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.getServiceAccountsInOrganizationMutex.Lock()
+	defer fake.getServiceAccountsInOrganizationMutex.Unlock()
+	fake.GetServiceAccountsInOrganizationStub = nil
+	fake.getServiceAccountsInOrganizationReturns = struct {
+		result1 []resources.ServiceAccount
+		result2 v7action.Warnings
+		result3 error
+	}{result1, result2, result3}
+}
+
+func (fake *FakeActor) GetServiceAccountsInOrganizationReturnsOnCall(i int, result1 []resources.ServiceAccount, result2 v7action.Warnings, result3 error) {
+	fake.getServiceAccountsInOrganizationMutex.Lock()
+	defer fake.getServiceAccountsInOrganizationMutex.Unlock()
+	fake.GetServiceAccountsInOrganizationStub = nil
+	if fake.getServiceAccountsInOrganizationReturnsOnCall == nil {
+		fake.getServiceAccountsInOrganizationReturnsOnCall = make(map[int]struct {
+			result1 []resources.ServiceAccount
+			result2 v7action.Warnings
+			result3 error
+		})
+	}
+	fake.getServiceAccountsInOrganizationReturnsOnCall[i] = struct {
+		result1 []resources.ServiceAccount
 		result2 v7action.Warnings
 		result3 error
 	}{result1, result2, result3}
@@ -19593,6 +19881,76 @@ func (fake *FakeActor) SetOrganizationDefaultIsolationSegmentReturnsOnCall(i int
 		})
 	}
 	fake.setOrganizationDefaultIsolationSegmentReturnsOnCall[i] = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganization(arg1 string, arg2 string, arg3 bool) (v7action.Warnings, error) {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.Lock()
+	ret, specificReturn := fake.setServiceAccountEnabledByNameAndOrganizationReturnsOnCall[len(fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall)]
+	fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall = append(fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall, FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs{arg1, arg2, arg3})
+	stub := fake.SetServiceAccountEnabledByNameAndOrganizationStub
+	fakeReturns := fake.setServiceAccountEnabledByNameAndOrganizationReturns
+	fake.recordInvocation("SetServiceAccountEnabledByNameAndOrganization", []interface{}{arg1, arg2, arg3})
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2, arg3)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationCallCount() int {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.RLock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.RUnlock()
+	return len(fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall)
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationCalls(stub func(string, string, bool) (v7action.Warnings, error)) {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.Lock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.Unlock()
+	fake.SetServiceAccountEnabledByNameAndOrganizationStub = stub
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationArgsForCall(i int) (string, string, bool) {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.RLock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.RUnlock()
+	argsForCall := fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall[i]
+	return argsForCall.Arg1, argsForCall.Arg2, argsForCall.Arg3
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationArgs() []FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.RLock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.RUnlock()
+	args := make([]FakeActorSetServiceAccountEnabledByNameAndOrganizationArgs, len(fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall))
+	copy(args, fake.setServiceAccountEnabledByNameAndOrganizationArgsForCall)
+	return args
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationReturns(result1 v7action.Warnings, result2 error) {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.Lock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.Unlock()
+	fake.SetServiceAccountEnabledByNameAndOrganizationStub = nil
+	fake.setServiceAccountEnabledByNameAndOrganizationReturns = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) SetServiceAccountEnabledByNameAndOrganizationReturnsOnCall(i int, result1 v7action.Warnings, result2 error) {
+	fake.setServiceAccountEnabledByNameAndOrganizationMutex.Lock()
+	defer fake.setServiceAccountEnabledByNameAndOrganizationMutex.Unlock()
+	fake.SetServiceAccountEnabledByNameAndOrganizationStub = nil
+	if fake.setServiceAccountEnabledByNameAndOrganizationReturnsOnCall == nil {
+		fake.setServiceAccountEnabledByNameAndOrganizationReturnsOnCall = make(map[int]struct {
+			result1 v7action.Warnings
+			result2 error
+		})
+	}
+	fake.setServiceAccountEnabledByNameAndOrganizationReturnsOnCall[i] = struct {
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}

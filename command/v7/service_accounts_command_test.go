@@ -53,6 +53,20 @@ var _ = Describe("service-accounts Command", func() {
 		Expect(cmd.Execute(nil)).To(Succeed())
 		Expect(testUI.Out).To(Say("No service accounts found"))
 	})
+	It("lists the organization without requiring a targeted space", func() {
+		cmd.Org = true
+		config := cmd.Config.(*commandfakes.FakeConfig)
+		config.TargetedSpaceReturns(configv3.Space{})
+		config.TargetedOrganizationReturns(configv3.Organization{GUID: "org-guid", Name: "poc"})
+		actor.GetServiceAccountsInOrganizationReturns([]resources.ServiceAccount{{Name: "orphan-account"}}, v7action.Warnings{"org warning"}, nil)
+		Expect(cmd.Execute(nil)).To(Succeed())
+		_, space := shared.CheckTargetArgsForCall(0)
+		Expect(space).To(BeFalse())
+		Expect(actor.GetServiceAccountsInOrganizationArgsForCall(0)).To(Equal("org-guid"))
+		Expect(actor.GetServiceAccountsInSpaceCallCount()).To(BeZero())
+		Expect(testUI.Out).To(Say("orphan-account"))
+		Expect(testUI.Err).To(Say("org warning"))
+	})
 	It("does not query when the target is missing", func() {
 		missing := errors.New("no space targeted")
 		shared.CheckTargetReturns(missing)

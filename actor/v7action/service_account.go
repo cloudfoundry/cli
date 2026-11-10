@@ -8,6 +8,22 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (actor Actor) GetServiceAccountByNameAndOrganization(name, orgGUID string) (resources.ServiceAccount, Warnings, error) {
+	return actor.GetServiceAccountByNameAndSpace(name, orgGUID)
+}
+
+func (actor Actor) DeleteServiceAccountByNameAndOrganization(name, orgGUID string) (Warnings, error) {
+	return actor.DeleteServiceAccountByNameAndSpace(name, orgGUID)
+}
+
+func (actor Actor) SetServiceAccountEnabledByNameAndOrganization(name, orgGUID string, enabled bool) (Warnings, error) {
+	return actor.SetServiceAccountEnabledByNameAndSpace(name, orgGUID, enabled)
+}
+
+func (actor Actor) GetServiceAccountsInOrganization(orgGUID string) ([]resources.ServiceAccount, Warnings, error) {
+	return actor.GetServiceAccountsInSpace(orgGUID)
+}
+
 func (actor Actor) GetServiceAccountByNameAndSpace(name, spaceGUID string) (resources.ServiceAccount, Warnings, error) {
 	accounts, warnings, err := actor.CloudControllerClient.GetServiceAccounts(
 		ccv3.Query{Key: ccv3.NameFilter, Values: []string{name}},

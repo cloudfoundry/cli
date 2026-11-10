@@ -33,6 +33,25 @@ var _ = Describe("Service Account Lifecycle Actions", func() {
 		Expect(client.GetServiceAccountsArgsForCall(0)).To(Equal([]ccv3.Query{{Key: ccv3.NameFilter, Values: []string{"workers"}}, {Key: ccv3.SpaceGUIDFilter, Values: []string{"space-guid"}}}))
 		Expect(client.GetServiceAccountArgsForCall(0)).To(Equal("account-guid"))
 	})
+	DescribeTable("resolves org-owned lifecycle operations even without a space entitlement", func(operation string) {
+		var err error
+		switch operation {
+		case "show":
+			_, _, err = actor.GetServiceAccountByNameAndOrganization("workers", "org-guid")
+		case "delete":
+			_, err = actor.DeleteServiceAccountByNameAndOrganization("workers", "org-guid")
+		case "enable":
+			_, err = actor.SetServiceAccountEnabledByNameAndOrganization("workers", "org-guid", true)
+		case "list":
+			_, _, err = actor.GetServiceAccountsInOrganization("org-guid")
+		}
+		Expect(err).NotTo(HaveOccurred())
+		queries := client.GetServiceAccountsArgsForCall(0)
+		Expect(queries).To(ContainElement(ccv3.Query{Key: ccv3.OrganizationGUIDFilter, Values: []string{"org-guid"}}))
+		for _, query := range queries {
+			Expect(query.Key).NotTo(Equal(ccv3.SpaceGUIDFilter))
+		}
+	}, Entry("show", "show"), Entry("delete", "delete"), Entry("enable", "enable"), Entry("list", "list"))
 	It("returns a helpful missing-account error without fetching or mutating another space", func() {
 		client.GetServiceAccountsReturns(nil, ccv3.Warnings{"lookup warning"}, nil)
 		_, warnings, err := actor.GetServiceAccountByNameAndSpace("workers", "space-guid")

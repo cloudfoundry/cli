@@ -153,4 +153,24 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		Expect(run("unbind")).To(MatchError("user failed"))
 		Expect(actor.UnbindServiceAccountByAppNameAndSpaceCallCount()).To(BeZero())
 	})
+	DescribeTable("manages org accounts with no targeted space", func(operation string) {
+		config := base.Config.(*commandfakes.FakeConfig)
+		config.TargetedSpaceReturns(configv3.Space{})
+		config.TargetedOrganizationReturns(configv3.Organization{GUID: "org-guid", Name: "poc"})
+		Expect(run(operation)).To(Succeed())
+		_, space := shared.CheckTargetArgsForCall(0)
+		Expect(space).To(BeFalse())
+		switch operation {
+		case "show":
+			_, guid := actor.GetServiceAccountByNameAndOrganizationArgsForCall(0)
+			Expect(guid).To(Equal("org-guid"))
+		case "delete":
+			_, guid := actor.DeleteServiceAccountByNameAndOrganizationArgsForCall(0)
+			Expect(guid).To(Equal("org-guid"))
+		default:
+			_, guid, enabled := actor.SetServiceAccountEnabledByNameAndOrganizationArgsForCall(0)
+			Expect(guid).To(Equal("org-guid"))
+			Expect(enabled).To(Equal(operation == "enable"))
+		}
+	}, Entry("show", "show"), Entry("delete", "delete"), Entry("enable", "enable"), Entry("disable", "disable"))
 })

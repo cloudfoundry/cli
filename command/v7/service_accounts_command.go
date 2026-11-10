@@ -8,6 +8,7 @@ import (
 
 type ServiceAccountsCommand struct {
 	BaseCommand
+	Org bool `long:"org" description:"List all visible accounts in the targeted organization, including accounts without entitlements"`
 	usage           interface{} `usage:"CF_NAME service-accounts"`
 	relatedCommands interface{} `related_commands:"create-service-account"`
 }
