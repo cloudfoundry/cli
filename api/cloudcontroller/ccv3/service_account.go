@@ -45,8 +45,9 @@ func (client *Client) CreateServiceAccount(account resources.ServiceAccount) (re
 	request := struct {
 		Name          string                  `json:"name"`
 		Description   string                  `json:"description,omitempty"`
+		ReuseName     bool                    `json:"reuse_name,omitempty"`
 		Relationships resources.Relationships `json:"relationships"`
-	}{account.Name, account.Description, account.Relationships}
+	}{account.Name, account.Description, account.ReuseName, account.Relationships}
 	var response resources.ServiceAccount
 	_, warnings, err := client.MakeRequest(RequestParams{
 		RequestName:  internal.PostServiceAccountsRequest,

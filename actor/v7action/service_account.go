@@ -119,7 +119,7 @@ func (actor Actor) CreateServiceAccountInSpace(name, description, spaceGUID stri
 }
 
 func (actor Actor) ReuseServiceAccountNameInSpace(name, description, spaceGUID string) (resources.ServiceAccount, Warnings, error) {
-	return actor.createServiceAccountInSpace(name, description, spaceGUID, false)
+	return actor.createServiceAccountInSpace(name, description, spaceGUID, true)
 }
 
 func (actor Actor) createServiceAccountInSpace(name, description, spaceGUID string, reuse bool) (resources.ServiceAccount, Warnings, error) {
