@@ -1,6 +1,8 @@
 package v7
 
 import (
+	"code.cloudfoundry.org/cli/v9/actor/v7action"
+	"code.cloudfoundry.org/cli/v9/resources"
 	"strconv"
 
 	"code.cloudfoundry.org/cli/v9/util/ui"
@@ -8,23 +10,30 @@ import (
 
 type ServiceAccountsCommand struct {
 	BaseCommand
-	Org bool `long:"org" description:"List all visible accounts in the targeted organization, including accounts without entitlements"`
-	usage           interface{} `usage:"CF_NAME service-accounts"`
+	Org             bool        `long:"org" description:"List all visible accounts in the targeted organization, including accounts without entitlements"`
+	usage           interface{} `usage:"CF_NAME service-accounts [--org]"`
 	relatedCommands interface{} `related_commands:"create-service-account"`
 }
 
 func (cmd ServiceAccountsCommand) Execute(args []string) error {
-	if err := cmd.SharedActor.CheckTarget(true, true); err != nil {
+	if err := cmd.SharedActor.CheckTarget(true, !cmd.Org); err != nil {
 		return err
 	}
 	user, err := cmd.Actor.GetCurrentUser()
 	if err != nil {
 		return err
 	}
-	cmd.UI.DisplayTextWithFlavor("Getting service accounts in org {{.Org}} / space {{.Space}} as {{.User}}...", map[string]interface{}{
-		"Org": cmd.Config.TargetedOrganization().Name, "Space": cmd.Config.TargetedSpace().Name, "User": user.Name,
-	})
-	accounts, warnings, err := cmd.Actor.GetServiceAccountsInSpace(cmd.Config.TargetedSpace().GUID)
+	var accounts []resources.ServiceAccount
+	var warnings v7action.Warnings
+	if cmd.Org {
+		cmd.UI.DisplayTextWithFlavor("Getting service accounts in org {{.Org}} as {{.User}}...", map[string]interface{}{"Org": cmd.Config.TargetedOrganization().Name, "User": user.Name})
+		accounts, warnings, err = cmd.Actor.GetServiceAccountsInOrganization(cmd.Config.TargetedOrganization().GUID)
+	} else {
+		cmd.UI.DisplayTextWithFlavor("Getting service accounts in org {{.Org}} / space {{.Space}} as {{.User}}...", map[string]interface{}{
+			"Org": cmd.Config.TargetedOrganization().Name, "Space": cmd.Config.TargetedSpace().Name, "User": user.Name,
+		})
+		accounts, warnings, err = cmd.Actor.GetServiceAccountsInSpace(cmd.Config.TargetedSpace().GUID)
+	}
 	cmd.UI.DisplayWarnings(warnings)
 	if err != nil {
 		return err

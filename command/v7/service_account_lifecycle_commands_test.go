@@ -26,7 +26,7 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		shared = new(commandfakes.FakeSharedActor)
 		config := new(commandfakes.FakeConfig)
 		config.TargetedSpaceReturns(configv3.Space{GUID: "space-guid", Name: "workers"})
-		config.TargetedOrganizationReturns(configv3.Organization{Name: "poc"})
+		config.TargetedOrganizationReturns(configv3.Organization{GUID: "org-guid", Name: "poc"})
 		actor.GetCurrentUserReturns(configv3.User{Name: "operator"}, nil)
 		testUI = ui.NewTestUI(nil, NewBuffer(), NewBuffer())
 		base = BaseCommand{Actor: actor, SharedActor: shared, Config: config, UI: testUI}
@@ -61,35 +61,35 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		}
 	}
 	DescribeTable("performs the operation in the targeted space and reports correct consequences", func(operation string) {
-		actor.GetServiceAccountByNameAndSpaceReturns(resources.ServiceAccount{GUID: "account-guid", Name: "workers", Description: "Worker identity", ClientID: "cf:service-account:workers", CertificateDNSSAN: "workers.svc.identity", Enabled: true, Status: "ready"}, v7action.Warnings{"warning"}, nil)
-		actor.DeleteServiceAccountByNameAndSpaceReturns(v7action.Warnings{"warning"}, nil)
-		actor.SetServiceAccountEnabledByNameAndSpaceReturns(v7action.Warnings{"warning"}, nil)
+		actor.GetServiceAccountByNameAndOrganizationReturns(resources.ServiceAccount{GUID: "account-guid", Name: "workers", Description: "Worker identity", ClientID: "cf:service-account:workers", CertificateDNSSAN: "workers.svc.identity", Enabled: true, Status: "ready"}, v7action.Warnings{"warning"}, nil)
+		actor.DeleteServiceAccountByNameAndOrganizationReturns(v7action.Warnings{"warning"}, nil)
+		actor.SetServiceAccountEnabledByNameAndOrganizationReturns(v7action.Warnings{"warning"}, nil)
 		actor.BindServiceAccountByNameAndSpaceReturns(v7action.Warnings{"warning"}, nil)
 		actor.UnbindServiceAccountByAppNameAndSpaceReturns(v7action.Warnings{"warning"}, nil)
 		Expect(run(operation)).To(Succeed())
 		org, space := shared.CheckTargetArgsForCall(0)
 		Expect(org).To(BeTrue())
-		Expect(space).To(BeTrue())
+		Expect(space).To(Equal(operation == "bind" || operation == "unbind"))
 		Expect(testUI.Err).To(Say("warning"))
 		switch operation {
 		case "show":
-			name, guid := actor.GetServiceAccountByNameAndSpaceArgsForCall(0)
+			name, guid := actor.GetServiceAccountByNameAndOrganizationArgsForCall(0)
 			Expect(name).To(Equal("workers"))
-			Expect(guid).To(Equal("space-guid"))
+			Expect(guid).To(Equal("org-guid"))
 			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("account-guid"))
 			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("Worker identity"))
 			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("cf:service-account:workers"))
 			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("workers.svc.identity"))
 			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("ready"))
 		case "delete":
-			name, guid := actor.DeleteServiceAccountByNameAndSpaceArgsForCall(0)
+			name, guid := actor.DeleteServiceAccountByNameAndOrganizationArgsForCall(0)
 			Expect(name).To(Equal("workers"))
-			Expect(guid).To(Equal("space-guid"))
-			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("permanently reserved"))
+			Expect(guid).To(Equal("org-guid"))
+			Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("reserved in this org"))
 		case "enable", "disable":
-			name, guid, enabled := actor.SetServiceAccountEnabledByNameAndSpaceArgsForCall(0)
+			name, guid, enabled := actor.SetServiceAccountEnabledByNameAndOrganizationArgsForCall(0)
 			Expect(name).To(Equal("workers"))
-			Expect(guid).To(Equal("space-guid"))
+			Expect(guid).To(Equal("org-guid"))
 			Expect(enabled).To(Equal(operation == "enable"))
 			if operation == "disable" {
 				Expect(string(testUI.Out.(*Buffer).Contents())).To(ContainSubstring("Existing tokens and certificates are not revoked"))
@@ -115,9 +115,9 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 	}, Entry("show", "show"), Entry("delete", "delete"), Entry("enable", "enable"), Entry("disable", "disable"), Entry("bind", "bind"), Entry("unbind", "unbind"))
 	DescribeTable("returns operation failures and warnings without success guidance", func(operation string) {
 		failed := errors.New("operation failed")
-		actor.GetServiceAccountByNameAndSpaceReturns(resources.ServiceAccount{}, v7action.Warnings{"warning"}, failed)
-		actor.DeleteServiceAccountByNameAndSpaceReturns(v7action.Warnings{"warning"}, failed)
-		actor.SetServiceAccountEnabledByNameAndSpaceReturns(v7action.Warnings{"warning"}, failed)
+		actor.GetServiceAccountByNameAndOrganizationReturns(resources.ServiceAccount{}, v7action.Warnings{"warning"}, failed)
+		actor.DeleteServiceAccountByNameAndOrganizationReturns(v7action.Warnings{"warning"}, failed)
+		actor.SetServiceAccountEnabledByNameAndOrganizationReturns(v7action.Warnings{"warning"}, failed)
 		actor.BindServiceAccountByNameAndSpaceReturns(v7action.Warnings{"warning"}, failed)
 		actor.UnbindServiceAccountByAppNameAndSpaceReturns(v7action.Warnings{"warning"}, failed)
 		Expect(run(operation)).To(MatchError(failed))
@@ -130,14 +130,14 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		shared.CheckTargetReturns(failed)
 		Expect(run(operation)).To(MatchError(failed))
 		Expect(actor.GetCurrentUserCallCount()).To(BeZero())
-		Expect(actor.GetServiceAccountByNameAndSpaceCallCount() + actor.DeleteServiceAccountByNameAndSpaceCallCount() + actor.SetServiceAccountEnabledByNameAndSpaceCallCount() + actor.BindServiceAccountByNameAndSpaceCallCount() + actor.UnbindServiceAccountByAppNameAndSpaceCallCount()).To(BeZero())
+		Expect(actor.GetServiceAccountByNameAndOrganizationCallCount() + actor.DeleteServiceAccountByNameAndOrganizationCallCount() + actor.SetServiceAccountEnabledByNameAndOrganizationCallCount() + actor.BindServiceAccountByNameAndSpaceCallCount() + actor.UnbindServiceAccountByAppNameAndSpaceCallCount()).To(BeZero())
 	}, Entry("show", "show"), Entry("delete", "delete"), Entry("enable", "enable"), Entry("disable", "disable"), Entry("bind", "bind"), Entry("unbind", "unbind"))
 	It("cancels deletion by default without calling the actor", func() {
 		base.UI = ui.NewTestUI(strings.NewReader("n\n"), NewBuffer(), NewBuffer())
 		cmd := DeleteServiceAccountCommand{BaseCommand: base}
 		cmd.RequiredArgs.Name = "workers"
 		Expect(cmd.Execute(nil)).To(Succeed())
-		Expect(actor.DeleteServiceAccountByNameAndSpaceCallCount()).To(BeZero())
+		Expect(actor.DeleteServiceAccountByNameAndOrganizationCallCount()).To(BeZero())
 		Expect(base.UI.(*ui.UI).Out).To(Say("Delete cancelled"))
 	})
 	It("confirms deletion interactively and explains retained name reservation", func() {
@@ -145,8 +145,8 @@ var _ = Describe("Service Account Lifecycle Commands", func() {
 		cmd := DeleteServiceAccountCommand{BaseCommand: base}
 		cmd.RequiredArgs.Name = "workers"
 		Expect(cmd.Execute(nil)).To(Succeed())
-		Expect(actor.DeleteServiceAccountByNameAndSpaceCallCount()).To(Equal(1))
-		Expect(base.UI.(*ui.UI).Out).To(Say("permanently reserved"))
+		Expect(actor.DeleteServiceAccountByNameAndOrganizationCallCount()).To(Equal(1))
+		Expect(base.UI.(*ui.UI).Out).To(Say("reserved in this org"))
 	})
 	It("returns current-user failure before unbinding", func() {
 		actor.GetCurrentUserReturns(configv3.User{}, errors.New("user failed"))

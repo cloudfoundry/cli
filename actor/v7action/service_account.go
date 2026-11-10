@@ -9,32 +9,47 @@ import (
 )
 
 func (actor Actor) GetServiceAccountByNameAndOrganization(name, orgGUID string) (resources.ServiceAccount, Warnings, error) {
-	return actor.GetServiceAccountByNameAndSpace(name, orgGUID)
+	return actor.getServiceAccountByName(name, ccv3.OrganizationGUIDFilter, orgGUID, "organization")
 }
 
 func (actor Actor) DeleteServiceAccountByNameAndOrganization(name, orgGUID string) (Warnings, error) {
-	return actor.DeleteServiceAccountByNameAndSpace(name, orgGUID)
+	account, warnings, err := actor.GetServiceAccountByNameAndOrganization(name, orgGUID)
+	if err != nil {
+		return warnings, err
+	}
+	job, mutationWarnings, err := actor.CloudControllerClient.DeleteServiceAccount(account.GUID)
+	return actor.completeServiceAccountOperation(job, append(warnings, mutationWarnings...), err)
 }
 
 func (actor Actor) SetServiceAccountEnabledByNameAndOrganization(name, orgGUID string, enabled bool) (Warnings, error) {
-	return actor.SetServiceAccountEnabledByNameAndSpace(name, orgGUID, enabled)
+	account, warnings, err := actor.GetServiceAccountByNameAndOrganization(name, orgGUID)
+	if err != nil {
+		return warnings, err
+	}
+	job, mutationWarnings, err := actor.CloudControllerClient.UpdateServiceAccountEnabled(account.GUID, enabled)
+	return actor.completeServiceAccountOperation(job, append(warnings, mutationWarnings...), err)
 }
 
 func (actor Actor) GetServiceAccountsInOrganization(orgGUID string) ([]resources.ServiceAccount, Warnings, error) {
-	return actor.GetServiceAccountsInSpace(orgGUID)
+	accounts, warnings, err := actor.CloudControllerClient.GetServiceAccounts(ccv3.Query{Key: ccv3.OrganizationGUIDFilter, Values: []string{orgGUID}})
+	return accounts, Warnings(warnings), err
 }
 
 func (actor Actor) GetServiceAccountByNameAndSpace(name, spaceGUID string) (resources.ServiceAccount, Warnings, error) {
+	return actor.getServiceAccountByName(name, ccv3.SpaceGUIDFilter, spaceGUID, "space")
+}
+
+func (actor Actor) getServiceAccountByName(name string, filter ccv3.QueryKey, guid, scope string) (resources.ServiceAccount, Warnings, error) {
 	accounts, warnings, err := actor.CloudControllerClient.GetServiceAccounts(
 		ccv3.Query{Key: ccv3.NameFilter, Values: []string{name}},
-		ccv3.Query{Key: ccv3.SpaceGUIDFilter, Values: []string{spaceGUID}},
+		ccv3.Query{Key: filter, Values: []string{guid}},
 	)
 	allWarnings := Warnings(warnings)
 	if err != nil {
 		return resources.ServiceAccount{}, allWarnings, err
 	}
 	if len(accounts) == 0 {
-		return resources.ServiceAccount{}, allWarnings, fmt.Errorf("Service account '%s' not found in the targeted space.", name)
+		return resources.ServiceAccount{}, allWarnings, fmt.Errorf("Service account '%s' not found in the targeted %s.", name, scope)
 	}
 	if len(accounts) != 1 {
 		return resources.ServiceAccount{}, allWarnings, fmt.Errorf("Service account '%s' resolved to multiple accounts.", name)

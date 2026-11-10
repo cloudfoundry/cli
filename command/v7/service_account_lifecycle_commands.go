@@ -60,10 +60,10 @@ type UnbindServiceAccountCommand struct {
 }
 
 func (cmd ServiceAccountCommand) Execute(args []string) error {
-	if err := cmd.serviceAccountIntro("Getting service account", cmd.RequiredArgs.Name); err != nil {
+	if err := cmd.serviceAccountOrgIntro("Getting service account", cmd.RequiredArgs.Name); err != nil {
 		return err
 	}
-	account, warnings, err := cmd.Actor.GetServiceAccountByNameAndSpace(cmd.RequiredArgs.Name, cmd.Config.TargetedSpace().GUID)
+	account, warnings, err := cmd.Actor.GetServiceAccountByNameAndOrganization(cmd.RequiredArgs.Name, cmd.Config.TargetedOrganization().GUID)
 	cmd.UI.DisplayWarnings(warnings)
 	if err != nil {
 		return err
@@ -81,11 +81,11 @@ func (cmd ServiceAccountCommand) Execute(args []string) error {
 	return nil
 }
 func (cmd DeleteServiceAccountCommand) Execute(args []string) error {
-	if err := cmd.SharedActor.CheckTarget(true, true); err != nil {
+	if err := cmd.SharedActor.CheckTarget(true, false); err != nil {
 		return err
 	}
 	if !cmd.Force {
-		confirmed, err := cmd.UI.DisplayBoolPrompt(false, "Really delete service account {{.Name}}? Its name will remain permanently reserved.", map[string]interface{}{"Name": cmd.RequiredArgs.Name})
+		confirmed, err := cmd.UI.DisplayBoolPrompt(false, "Really delete service account {{.Name}}? Its name will remain reserved in this org unless explicitly reused by an Org Manager or platform admin.", map[string]interface{}{"Name": cmd.RequiredArgs.Name})
 		if err != nil {
 			return err
 		}
@@ -94,24 +94,24 @@ func (cmd DeleteServiceAccountCommand) Execute(args []string) error {
 			return nil
 		}
 	}
-	if err := cmd.serviceAccountIntro("Deleting service account", cmd.RequiredArgs.Name); err != nil {
+	if err := cmd.serviceAccountOrgIntro("Deleting service account", cmd.RequiredArgs.Name); err != nil {
 		return err
 	}
-	warnings, err := cmd.Actor.DeleteServiceAccountByNameAndSpace(cmd.RequiredArgs.Name, cmd.Config.TargetedSpace().GUID)
-	return cmd.serviceAccountResult(warnings, err, "The service-account name remains permanently reserved.")
+	warnings, err := cmd.Actor.DeleteServiceAccountByNameAndOrganization(cmd.RequiredArgs.Name, cmd.Config.TargetedOrganization().GUID)
+	return cmd.serviceAccountResult(warnings, err, "The service-account name remains reserved in this org unless explicitly reused by an Org Manager or platform admin.")
 }
 func (cmd EnableServiceAccountCommand) Execute(args []string) error {
-	if err := cmd.serviceAccountIntro("Enabling service account", cmd.RequiredArgs.Name); err != nil {
+	if err := cmd.serviceAccountOrgIntro("Enabling service account", cmd.RequiredArgs.Name); err != nil {
 		return err
 	}
-	warnings, err := cmd.Actor.SetServiceAccountEnabledByNameAndSpace(cmd.RequiredArgs.Name, cmd.Config.TargetedSpace().GUID, true)
+	warnings, err := cmd.Actor.SetServiceAccountEnabledByNameAndOrganization(cmd.RequiredArgs.Name, cmd.Config.TargetedOrganization().GUID, true)
 	return cmd.serviceAccountResult(warnings, err, "")
 }
 func (cmd DisableServiceAccountCommand) Execute(args []string) error {
-	if err := cmd.serviceAccountIntro("Disabling service account", cmd.RequiredArgs.Name); err != nil {
+	if err := cmd.serviceAccountOrgIntro("Disabling service account", cmd.RequiredArgs.Name); err != nil {
 		return err
 	}
-	warnings, err := cmd.Actor.SetServiceAccountEnabledByNameAndSpace(cmd.RequiredArgs.Name, cmd.Config.TargetedSpace().GUID, false)
+	warnings, err := cmd.Actor.SetServiceAccountEnabledByNameAndOrganization(cmd.RequiredArgs.Name, cmd.Config.TargetedOrganization().GUID, false)
 	return cmd.serviceAccountResult(warnings, err, "New token issuance is disabled. Existing tokens and certificates are not revoked.")
 }
 func (cmd BindServiceAccountCommand) Execute(args []string) error {
@@ -147,6 +147,20 @@ func (cmd BaseCommand) serviceAccountIntro(action, name string) error {
 	}
 	cmd.UI.DisplayTextWithFlavor("{{.Action}} {{.Name}} in org {{.Org}} / space {{.Space}} as {{.User}}...", map[string]interface{}{
 		"Action": cmd.UI.TranslateText(action), "Name": name, "Org": cmd.Config.TargetedOrganization().Name, "Space": cmd.Config.TargetedSpace().Name, "User": user.Name,
+	})
+	return nil
+}
+
+func (cmd BaseCommand) serviceAccountOrgIntro(action, name string) error {
+	if err := cmd.SharedActor.CheckTarget(true, false); err != nil {
+		return err
+	}
+	user, err := cmd.Actor.GetCurrentUser()
+	if err != nil {
+		return err
+	}
+	cmd.UI.DisplayTextWithFlavor("{{.Action}} {{.Name}} in org {{.Org}} as {{.User}}...", map[string]interface{}{
+		"Action": cmd.UI.TranslateText(action), "Name": name, "Org": cmd.Config.TargetedOrganization().Name, "User": user.Name,
 	})
 	return nil
 }
