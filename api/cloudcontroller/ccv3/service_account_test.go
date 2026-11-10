@@ -27,6 +27,7 @@ var _ = Describe("Service Accounts", func() {
 		Expect(account.Relationships[constant.RelationshipTypeOrganization].GUID).To(Equal("org-guid"))
 		Expect(account.Relationships[constant.RelationshipTypeSpace].GUID).To(BeEmpty())
 		Expect(account.ClientID).To(Equal("cf:service-account:acme:worker"))
+		Expect(account.EntitledSpaces.GUIDs).To(Equal([]string{"space-one", "space-two"}))
 	})
 
 	Describe("GetServiceAccounts", func() {
