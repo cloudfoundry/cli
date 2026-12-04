@@ -8,6 +8,7 @@ import (
 )
 
 type QuotaLimits struct {
+	TotalServiceAccounts  *types.NullInt
 	TotalMemoryInMB       *types.NullInt
 	PerProcessMemoryInMB  *types.NullInt
 	TotalInstances        *types.NullInt
@@ -137,6 +138,14 @@ func createQuotaStruct(name string, limits QuotaLimits) resources.OrganizationQu
 			Services: ServiceLimit,
 			Routes:   RouteLimit,
 		},
+	}
+	if limits.TotalServiceAccounts != nil {
+		limit := *limits.TotalServiceAccounts
+		if limit.Value == -1 {
+			limit.IsSet = false
+			limit.Value = 0
+		}
+		quota.ServiceAccounts = &resources.ServiceAccountLimit{TotalServiceAccounts: &limit}
 	}
 
 	return quota

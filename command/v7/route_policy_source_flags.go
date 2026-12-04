@@ -2,6 +2,7 @@ package v7
 
 import (
 	"fmt"
+	"strings"
 
 	"code.cloudfoundry.org/cli/v9/actor/actionerror"
 	"code.cloudfoundry.org/cli/v9/actor/v7action"
@@ -12,16 +13,23 @@ import (
 // RoutePolicySourceFlags holds the mutually exclusive source-resolution flags
 // shared between add-route-policy and remove-route-policy.
 type RoutePolicySourceFlags struct {
-	SourceApp   string `long:"source-app" description:"App name to identify the source (resolves to GUID)"`
-	SourceSpace string `long:"source-space" description:"Space name to identify the source (by name) or specify the space for --source-app"`
-	SourceOrg   string `long:"source-org" description:"Org name to identify the source (by name) or specify the org for --source-space/--source-app"`
-	SourceAny   bool   `long:"source-any" description:"Any authenticated app"`
-	Source      string `long:"source" description:"Raw source (cf:app:<guid>, cf:space:<guid>, cf:org:<guid>, or cf:any)"`
+	SourceServiceAccount string `long:"source-service-account" description:"Service account name in the targeted org (resolves to its qualified source)"`
+	SourceApp            string `long:"source-app" description:"App name to identify the source (resolves to GUID)"`
+	SourceSpace          string `long:"source-space" description:"Space name to identify the source (by name) or specify the space for --source-app"`
+	SourceOrg            string `long:"source-org" description:"Org name to identify the source (by name) or specify the org for --source-space/--source-app"`
+	SourceAny            bool   `long:"source-any" description:"Any authenticated app"`
+	Source               string `long:"source" description:"Raw source (cf:app:<guid>, cf:space:<guid>, cf:org:<guid>, or cf:any)"`
 }
 
 // validateSourceFlags ensures exactly one primary source is specified.
 func (f RoutePolicySourceFlags) validateSourceFlags() error {
 	sourceFlags := []string{}
+	if f.SourceServiceAccount != "" {
+		if f.Source != "" || f.SourceApp != "" || f.SourceSpace != "" || f.SourceOrg != "" || f.SourceAny {
+			return fmt.Errorf("--source-service-account cannot be combined with other source flags; the account is resolved in the targeted org")
+		}
+		return nil
+	}
 
 	if f.Source != "" {
 		sourceFlags = append(sourceFlags, "--source")
@@ -70,6 +78,20 @@ func (f RoutePolicySourceFlags) validateSourceFlags() error {
 // scope. The result is always of the form cf:<scope>:<guid>.
 func resolveSource(f RoutePolicySourceFlags, actor Actor, config command.Config) (string, string, v7action.Warnings, error) {
 	var allWarnings v7action.Warnings
+	if f.SourceServiceAccount != "" {
+		account, warnings, err := actor.GetServiceAccountByNameAndOrganization(f.SourceServiceAccount, config.TargetedOrganization().GUID)
+		if err != nil {
+			return "", "", warnings, err
+		}
+		if !strings.HasPrefix(account.ClientID, "cf:service-account:") {
+			return "", "", warnings, fmt.Errorf("service account has no canonical qualified identity")
+		}
+		source := "cf:svc:" + strings.TrimPrefix(account.ClientID, "cf:service-account:")
+		if !validServiceAccountRouteSource(source) {
+			return "", "", warnings, fmt.Errorf("service account has no canonical qualified identity")
+		}
+		return source, fmt.Sprintf("scope: service account, source: %s (org: %s)", f.SourceServiceAccount, config.TargetedOrganization().Name), warnings, nil
+	}
 
 	// --source: raw value, no resolution needed
 	if f.Source != "" {

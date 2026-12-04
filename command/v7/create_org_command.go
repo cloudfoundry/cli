@@ -1,17 +1,20 @@
 package v7
 
 import (
+	"code.cloudfoundry.org/cli/v9/actor/v7action"
 	"code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccerror"
 	"code.cloudfoundry.org/cli/v9/command/flag"
+	"code.cloudfoundry.org/cli/v9/resources"
 )
 
 type CreateOrgCommand struct {
 	BaseCommand
 
-	RequiredArgs    flag.Organization `positional-args:"yes"`
-	Quota           string            `short:"q" long:"quota" description:"Quota to assign to the newly created org"`
-	usage           interface{}       `usage:"CF_NAME create-org ORG [-q ORG_QUOTA]"`
-	relatedCommands interface{}       `related_commands:"create-space, orgs, org-quotas, set-org-role"`
+	RequiredArgs         flag.Organization `positional-args:"yes"`
+	Quota                string            `short:"q" long:"quota" description:"Quota to assign to the newly created org"`
+	ServiceAccountPrefix string            `long:"service-account-prefix" description:"Allocate an immutable service account prefix at creation (admin-only)"`
+	usage                interface{}       `usage:"CF_NAME create-org ORG [-q ORG_QUOTA] [--service-account-prefix PREFIX]"`
+	relatedCommands      interface{}       `related_commands:"create-space, orgs, org-quotas, set-org-role"`
 }
 
 func (cmd CreateOrgCommand) Execute(args []string) error {
@@ -33,11 +36,18 @@ func (cmd CreateOrgCommand) Execute(args []string) error {
 			"Organization": orgName,
 		})
 
-	org, warnings, err := cmd.Actor.CreateOrganization(orgName)
+	var org resources.Organization
+	var warnings v7action.Warnings
+	if cmd.ServiceAccountPrefix != "" {
+		cmd.UI.DisplayText("The service account prefix is immutable and remains reserved after org deletion. Allocation requires platform-admin permission.")
+		org, warnings, err = cmd.Actor.CreateOrganizationWithServiceAccountPrefix(orgName, cmd.ServiceAccountPrefix)
+	} else {
+		org, warnings, err = cmd.Actor.CreateOrganization(orgName)
+	}
 
 	cmd.UI.DisplayWarnings(warnings)
 	if err != nil {
-		if _, ok := err.(ccerror.OrganizationNameTakenError); ok {
+		if _, ok := err.(ccerror.OrganizationNameTakenError); ok && cmd.ServiceAccountPrefix == "" {
 			cmd.UI.DisplayText(err.Error())
 			cmd.UI.DisplayOK()
 			return nil
