@@ -604,6 +604,60 @@ applications:
 					})
 				})
 
+				When("the raw manifest has env set to a non-map value", func() {
+					// Regression test for a panic in redactEnvVarsInRawManifest:
+					// it asserted the raw manifest's env value to be a yaml.MapSlice
+					// unconditionally, panicking when env was a scalar.
+					BeforeEach(func() {
+						rawManifest = []byte(`---
+applications:
+- name: dora
+  env: somestring`)
+						diff = resources.ManifestDiff{
+							Diffs: []resources.Diff{
+								{Op: resources.AddOperation, Path: "/applications/0/name", Value: "dora"},
+							},
+						}
+					})
+
+					It("does not panic and redacts the env value", func() {
+						Expect(err).NotTo(HaveOccurred())
+						Expect(testUI.Out).To(Say(`env: <redacted>`))
+					})
+				})
+
+				When("the diff server redacts env to a scalar string", func() {
+					// Regression test for a panic in redactDiff: isEnvMap is computed
+					// via strings.HasSuffix(diff.Path, "env"), so any diff whose path
+					// ends in "env" takes the branch that unconditionally asserts
+					// diff.Value.(map[string]interface{}). CAPI 1.253.0
+					// (cloud_controller_ng PR #5712, which redacts sensitive manifest
+					// values server-side) sends the whole env map as the string
+					// "[PRIVATE DATA HIDDEN]", so that assertion panics with
+					// "interface conversion: interface {} is string, not map[string]interface {}".
+					// See https://github.com/cloudfoundry/cloud_controller_ng/pull/5712
+					BeforeEach(func() {
+						rawManifest = []byte(`---
+applications:
+- name: dora
+  env:
+    a: b`)
+						diff = resources.ManifestDiff{
+							Diffs: []resources.Diff{
+								{Op: resources.AddOperation, Path: "/applications/0/env", Value: "[PRIVATE DATA HIDDEN]"},
+							},
+						}
+					})
+
+					It("does not panic and redacts the value", func() {
+						Expect(err).NotTo(HaveOccurred())
+						Expect(testUI.Out).To(Say(`  ---
+  applications:
+  - name: dora
+\+   env: <redacted>`))
+					})
+				})
+
 				When("remove", func() {
 					BeforeEach(func() {
 						rawManifest = []byte(`---
