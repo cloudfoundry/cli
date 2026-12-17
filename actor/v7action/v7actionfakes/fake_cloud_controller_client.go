@@ -750,6 +750,19 @@ type FakeCloudControllerClient struct {
 		result2 ccv3.Warnings
 		result3 error
 	}
+	DeleteStackStub        func(string) (ccv3.Warnings, error)
+	deleteStackMutex       sync.RWMutex
+	deleteStackArgsForCall []struct {
+		arg1 string
+	}
+	deleteStackReturns struct {
+		result1 ccv3.Warnings
+		result2 error
+	}
+	deleteStackReturnsOnCall map[int]struct {
+		result1 ccv3.Warnings
+		result2 error
+	}
 	DeleteUserStub        func(string) (ccv3.JobURL, ccv3.Warnings, error)
 	deleteUserMutex       sync.RWMutex
 	deleteUserArgsForCall []struct {
@@ -6168,6 +6181,70 @@ func (fake *FakeCloudControllerClient) DeleteSpaceQuotaReturnsOnCall(i int, resu
 		result2 ccv3.Warnings
 		result3 error
 	}{result1, result2, result3}
+}
+
+func (fake *FakeCloudControllerClient) DeleteStack(arg1 string) (ccv3.Warnings, error) {
+	fake.deleteStackMutex.Lock()
+	ret, specificReturn := fake.deleteStackReturnsOnCall[len(fake.deleteStackArgsForCall)]
+	fake.deleteStackArgsForCall = append(fake.deleteStackArgsForCall, struct {
+		arg1 string
+	}{arg1})
+	stub := fake.DeleteStackStub
+	fakeReturns := fake.deleteStackReturns
+	fake.recordInvocation("DeleteStack", []interface{}{arg1})
+	fake.deleteStackMutex.Unlock()
+	if stub != nil {
+		return stub(arg1)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeCloudControllerClient) DeleteStackCallCount() int {
+	fake.deleteStackMutex.RLock()
+	defer fake.deleteStackMutex.RUnlock()
+	return len(fake.deleteStackArgsForCall)
+}
+
+func (fake *FakeCloudControllerClient) DeleteStackCalls(stub func(string) (ccv3.Warnings, error)) {
+	fake.deleteStackMutex.Lock()
+	defer fake.deleteStackMutex.Unlock()
+	fake.DeleteStackStub = stub
+}
+
+func (fake *FakeCloudControllerClient) DeleteStackArgsForCall(i int) string {
+	fake.deleteStackMutex.RLock()
+	defer fake.deleteStackMutex.RUnlock()
+	argsForCall := fake.deleteStackArgsForCall[i]
+	return argsForCall.arg1
+}
+
+func (fake *FakeCloudControllerClient) DeleteStackReturns(result1 ccv3.Warnings, result2 error) {
+	fake.deleteStackMutex.Lock()
+	defer fake.deleteStackMutex.Unlock()
+	fake.DeleteStackStub = nil
+	fake.deleteStackReturns = struct {
+		result1 ccv3.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeCloudControllerClient) DeleteStackReturnsOnCall(i int, result1 ccv3.Warnings, result2 error) {
+	fake.deleteStackMutex.Lock()
+	defer fake.deleteStackMutex.Unlock()
+	fake.DeleteStackStub = nil
+	if fake.deleteStackReturnsOnCall == nil {
+		fake.deleteStackReturnsOnCall = make(map[int]struct {
+			result1 ccv3.Warnings
+			result2 error
+		})
+	}
+	fake.deleteStackReturnsOnCall[i] = struct {
+		result1 ccv3.Warnings
+		result2 error
+	}{result1, result2}
 }
 
 func (fake *FakeCloudControllerClient) DeleteUser(arg1 string) (ccv3.JobURL, ccv3.Warnings, error) {

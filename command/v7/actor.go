@@ -77,6 +77,7 @@ type Actor interface {
 	DeleteSpaceByNameAndOrganizationName(spaceName string, orgName string) (chan v7action.PollJobEvent, v7action.Warnings, error)
 	DeleteSpaceQuotaByName(quotaName string, orgGUID string) (v7action.Warnings, error)
 	DeleteSpaceRole(roleType constant.RoleType, spaceGUID string, userNameOrGUID string, userOrigin string, isClient bool) (v7action.Warnings, error)
+	DeleteStackByName(stackName string) (v7action.Warnings, error)
 	DeleteUser(userGuid string) (v7action.Warnings, error)
 	DeleteIsolationSegmentByName(name string) (v7action.Warnings, error)
 	DeleteIsolationSegmentOrganizationByName(isolationSegmentName string, orgName string) (v7action.Warnings, error)
