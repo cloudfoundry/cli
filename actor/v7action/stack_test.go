@@ -301,4 +301,57 @@ var _ = Describe("Stack", func() {
 			})
 		})
 	})
+
+	Describe("DeleteStackByName", func() {
+		var (
+			warnings   Warnings
+			executeErr error
+		)
+
+		JustBeforeEach(func() {
+			warnings, executeErr = actor.DeleteStackByName("some-stack")
+		})
+
+		When("the stack exists", func() {
+			BeforeEach(func() {
+				fakeCloudControllerClient.GetStacksReturns(
+					[]resources.Stack{{GUID: "some-stack-guid", Name: "some-stack"}},
+					ccv3.Warnings{"get-warning"},
+					nil,
+				)
+				fakeCloudControllerClient.DeleteStackReturns(ccv3.Warnings{"delete-warning"}, nil)
+			})
+
+			It("deletes the stack and returns all warnings", func() {
+				Expect(executeErr).ToNot(HaveOccurred())
+				Expect(warnings).To(ConsistOf("get-warning", "delete-warning"))
+
+				Expect(fakeCloudControllerClient.DeleteStackCallCount()).To(Equal(1))
+				Expect(fakeCloudControllerClient.DeleteStackArgsForCall(0)).To(Equal("some-stack-guid"))
+			})
+
+			When("deleting the stack fails", func() {
+				BeforeEach(func() {
+					fakeCloudControllerClient.DeleteStackReturns(ccv3.Warnings{"delete-warning"}, errors.New("delete-error"))
+				})
+
+				It("returns the error and all warnings", func() {
+					Expect(executeErr).To(MatchError("delete-error"))
+					Expect(warnings).To(ConsistOf("get-warning", "delete-warning"))
+				})
+			})
+		})
+
+		When("the stack does not exist", func() {
+			BeforeEach(func() {
+				fakeCloudControllerClient.GetStacksReturns(nil, ccv3.Warnings{"get-warning"}, nil)
+			})
+
+			It("returns a StackNotFoundError and does not attempt a delete", func() {
+				Expect(executeErr).To(MatchError(actionerror.StackNotFoundError{Name: "some-stack"}))
+				Expect(warnings).To(ConsistOf("get-warning"))
+				Expect(fakeCloudControllerClient.DeleteStackCallCount()).To(Equal(0))
+			})
+		})
+	})
 })

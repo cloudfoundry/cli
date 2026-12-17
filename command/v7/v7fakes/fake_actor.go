@@ -18,7 +18,7 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 	"code.cloudfoundry.org/cli/v9/types"
 	"code.cloudfoundry.org/cli/v9/util/configv3"
-	jwtv5 "github.com/golang-jwt/jwt/v5"
+	jwt "github.com/golang-jwt/jwt/v5"
 )
 
 type FakeActor struct {
@@ -888,6 +888,19 @@ type FakeActor struct {
 		result2 error
 	}
 	deleteSpaceRoleReturnsOnCall map[int]struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	DeleteStackByNameStub        func(string) (v7action.Warnings, error)
+	deleteStackByNameMutex       sync.RWMutex
+	deleteStackByNameArgsForCall []struct {
+		arg1 string
+	}
+	deleteStackByNameReturns struct {
+		result1 v7action.Warnings
+		result2 error
+	}
+	deleteStackByNameReturnsOnCall map[int]struct {
 		result1 v7action.Warnings
 		result2 error
 	}
@@ -2707,17 +2720,17 @@ type FakeActor struct {
 		result1 v7action.Warnings
 		result2 error
 	}
-	ParseAccessTokenStub        func(string) (jwtv5.MapClaims, error)
+	ParseAccessTokenStub        func(string) (jwt.MapClaims, error)
 	parseAccessTokenMutex       sync.RWMutex
 	parseAccessTokenArgsForCall []struct {
 		arg1 string
 	}
 	parseAccessTokenReturns struct {
-		result1 jwtv5.MapClaims
+		result1 jwt.MapClaims
 		result2 error
 	}
 	parseAccessTokenReturnsOnCall map[int]struct {
-		result1 jwtv5.MapClaims
+		result1 jwt.MapClaims
 		result2 error
 	}
 	PollBuildStub        func(string, string) (resources.Droplet, v7action.Warnings, error)
@@ -7711,6 +7724,70 @@ func (fake *FakeActor) DeleteSpaceRoleReturnsOnCall(i int, result1 v7action.Warn
 		})
 	}
 	fake.deleteSpaceRoleReturnsOnCall[i] = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) DeleteStackByName(arg1 string) (v7action.Warnings, error) {
+	fake.deleteStackByNameMutex.Lock()
+	ret, specificReturn := fake.deleteStackByNameReturnsOnCall[len(fake.deleteStackByNameArgsForCall)]
+	fake.deleteStackByNameArgsForCall = append(fake.deleteStackByNameArgsForCall, struct {
+		arg1 string
+	}{arg1})
+	stub := fake.DeleteStackByNameStub
+	fakeReturns := fake.deleteStackByNameReturns
+	fake.recordInvocation("DeleteStackByName", []interface{}{arg1})
+	fake.deleteStackByNameMutex.Unlock()
+	if stub != nil {
+		return stub(arg1)
+	}
+	if specificReturn {
+		return ret.result1, ret.result2
+	}
+	return fakeReturns.result1, fakeReturns.result2
+}
+
+func (fake *FakeActor) DeleteStackByNameCallCount() int {
+	fake.deleteStackByNameMutex.RLock()
+	defer fake.deleteStackByNameMutex.RUnlock()
+	return len(fake.deleteStackByNameArgsForCall)
+}
+
+func (fake *FakeActor) DeleteStackByNameCalls(stub func(string) (v7action.Warnings, error)) {
+	fake.deleteStackByNameMutex.Lock()
+	defer fake.deleteStackByNameMutex.Unlock()
+	fake.DeleteStackByNameStub = stub
+}
+
+func (fake *FakeActor) DeleteStackByNameArgsForCall(i int) string {
+	fake.deleteStackByNameMutex.RLock()
+	defer fake.deleteStackByNameMutex.RUnlock()
+	argsForCall := fake.deleteStackByNameArgsForCall[i]
+	return argsForCall.arg1
+}
+
+func (fake *FakeActor) DeleteStackByNameReturns(result1 v7action.Warnings, result2 error) {
+	fake.deleteStackByNameMutex.Lock()
+	defer fake.deleteStackByNameMutex.Unlock()
+	fake.DeleteStackByNameStub = nil
+	fake.deleteStackByNameReturns = struct {
+		result1 v7action.Warnings
+		result2 error
+	}{result1, result2}
+}
+
+func (fake *FakeActor) DeleteStackByNameReturnsOnCall(i int, result1 v7action.Warnings, result2 error) {
+	fake.deleteStackByNameMutex.Lock()
+	defer fake.deleteStackByNameMutex.Unlock()
+	fake.DeleteStackByNameStub = nil
+	if fake.deleteStackByNameReturnsOnCall == nil {
+		fake.deleteStackByNameReturnsOnCall = make(map[int]struct {
+			result1 v7action.Warnings
+			result2 error
+		})
+	}
+	fake.deleteStackByNameReturnsOnCall[i] = struct {
 		result1 v7action.Warnings
 		result2 error
 	}{result1, result2}
@@ -15534,7 +15611,7 @@ func (fake *FakeActor) MoveRouteReturnsOnCall(i int, result1 v7action.Warnings, 
 	}{result1, result2}
 }
 
-func (fake *FakeActor) ParseAccessToken(arg1 string) (jwtv5.MapClaims, error) {
+func (fake *FakeActor) ParseAccessToken(arg1 string) (jwt.MapClaims, error) {
 	fake.parseAccessTokenMutex.Lock()
 	ret, specificReturn := fake.parseAccessTokenReturnsOnCall[len(fake.parseAccessTokenArgsForCall)]
 	fake.parseAccessTokenArgsForCall = append(fake.parseAccessTokenArgsForCall, struct {
@@ -15559,7 +15636,7 @@ func (fake *FakeActor) ParseAccessTokenCallCount() int {
 	return len(fake.parseAccessTokenArgsForCall)
 }
 
-func (fake *FakeActor) ParseAccessTokenCalls(stub func(string) (jwtv5.MapClaims, error)) {
+func (fake *FakeActor) ParseAccessTokenCalls(stub func(string) (jwt.MapClaims, error)) {
 	fake.parseAccessTokenMutex.Lock()
 	defer fake.parseAccessTokenMutex.Unlock()
 	fake.ParseAccessTokenStub = stub
@@ -15572,28 +15649,28 @@ func (fake *FakeActor) ParseAccessTokenArgsForCall(i int) string {
 	return argsForCall.arg1
 }
 
-func (fake *FakeActor) ParseAccessTokenReturns(result1 jwtv5.MapClaims, result2 error) {
+func (fake *FakeActor) ParseAccessTokenReturns(result1 jwt.MapClaims, result2 error) {
 	fake.parseAccessTokenMutex.Lock()
 	defer fake.parseAccessTokenMutex.Unlock()
 	fake.ParseAccessTokenStub = nil
 	fake.parseAccessTokenReturns = struct {
-		result1 jwtv5.MapClaims
+		result1 jwt.MapClaims
 		result2 error
 	}{result1, result2}
 }
 
-func (fake *FakeActor) ParseAccessTokenReturnsOnCall(i int, result1 jwtv5.MapClaims, result2 error) {
+func (fake *FakeActor) ParseAccessTokenReturnsOnCall(i int, result1 jwt.MapClaims, result2 error) {
 	fake.parseAccessTokenMutex.Lock()
 	defer fake.parseAccessTokenMutex.Unlock()
 	fake.ParseAccessTokenStub = nil
 	if fake.parseAccessTokenReturnsOnCall == nil {
 		fake.parseAccessTokenReturnsOnCall = make(map[int]struct {
-			result1 jwtv5.MapClaims
+			result1 jwt.MapClaims
 			result2 error
 		})
 	}
 	fake.parseAccessTokenReturnsOnCall[i] = struct {
-		result1 jwtv5.MapClaims
+		result1 jwt.MapClaims
 		result2 error
 	}{result1, result2}
 }
