@@ -244,4 +244,55 @@ var _ = Describe("Stacks", func() {
 			})
 		})
 	})
+
+	Describe("DeleteStack", func() {
+		var (
+			warnings Warnings
+			err      error
+		)
+
+		JustBeforeEach(func() {
+			warnings, err = client.DeleteStack("some-stack-guid")
+		})
+
+		When("the request succeeds", func() {
+			BeforeEach(func() {
+				server.AppendHandlers(
+					CombineHandlers(
+						VerifyRequest(http.MethodDelete, "/v3/stacks/some-stack-guid"),
+						RespondWith(http.StatusNoContent, nil, http.Header{"X-Cf-Warnings": {"this is a warning"}}),
+					),
+				)
+			})
+
+			It("returns all warnings", func() {
+				Expect(err).ToNot(HaveOccurred())
+				Expect(warnings).To(ConsistOf("this is a warning"))
+			})
+		})
+
+		When("apps are using the stack", func() {
+			BeforeEach(func() {
+				server.AppendHandlers(
+					CombineHandlers(
+						VerifyRequest(http.MethodDelete, "/v3/stacks/some-stack-guid"),
+						RespondWith(http.StatusUnprocessableEntity, `{
+							"errors": [{
+								"code": 10008,
+								"title": "CF-UnprocessableEntity",
+								"detail": "Cannot delete stack 'some-stack' because apps are currently using the stack."
+							}]
+						}`, http.Header{"X-Cf-Warnings": {"this is a warning"}}),
+					),
+				)
+			})
+
+			It("returns the error and all warnings", func() {
+				Expect(err).To(MatchError(ccerror.UnprocessableEntityError{
+					Message: "Cannot delete stack 'some-stack' because apps are currently using the stack.",
+				}))
+				Expect(warnings).To(ConsistOf("this is a warning"))
+			})
+		})
+	})
 })
