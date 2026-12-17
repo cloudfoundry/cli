@@ -55,3 +55,14 @@ func (actor Actor) UpdateStack(stackGUID string, state string, reason string) (r
 
 	return stack, Warnings(warnings), nil
 }
+
+func (actor Actor) DeleteStackByName(stackName string) (Warnings, error) {
+	stack, warnings, err := actor.GetStackByName(stackName)
+	allWarnings := append(Warnings{}, warnings...)
+	if err != nil {
+		return allWarnings, err
+	}
+
+	apiWarnings, err := actor.CloudControllerClient.DeleteStack(stack.GUID)
+	return append(allWarnings, apiWarnings...), err
+}
