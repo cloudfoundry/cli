@@ -31,7 +31,16 @@ func redactEnvVarsInRawManifest(rawManifest []byte) ([]byte, error) {
 	for appListIndex, application := range manifestDataStructure.Applications {
 		for appDataIndex, appDataKV := range application {
 			if appDataKV.Key == "env" {
-				envMapSlice := appDataKV.Value.(yaml.MapSlice)
+				envMapSlice, ok := appDataKV.Value.(yaml.MapSlice)
+				if !ok {
+					// env is present but not a map (e.g. a scalar). Redact the
+					// value as-is rather than asserting it to be a MapSlice,
+					// which would panic.
+					appDataKV.Value = redacted
+					application[appDataIndex] = appDataKV
+					manifestDataStructure.Applications[appListIndex] = application
+					continue
+				}
 				for envKeyIndex := range envMapSlice {
 					envMapSlice[envKeyIndex].Value = redacted
 				}
@@ -168,11 +177,21 @@ func redactDiff(diff resources.Diff) resources.Diff {
 		diff.Was = redacted
 	}
 	if isEnvMap {
-		cleanMap := diff.Value.(map[string]interface{})
-		for index := range cleanMap {
-			cleanMap[index] = redacted
+		if cleanMap, ok := diff.Value.(map[string]interface{}); ok {
+			for index := range cleanMap {
+				cleanMap[index] = redacted
+			}
+			diff.Value = cleanMap
+		} else {
+			// The diff path ends in "env" but the value is not a map.
+			// CAPI 1.253.0 (cloud_controller_ng PR #5712) redacts sensitive
+			// manifest values server-side and sends the whole env map as the
+			// string "[PRIVATE DATA HIDDEN]". Redact the value directly rather
+			// than asserting it to be a map, which would panic.
+			// https://github.com/cloudfoundry/cloud_controller_ng/pull/5712
+			diff.Value = redacted
+			diff.Was = redacted
 		}
-		diff.Value = cleanMap
 	} else if envMap, containsEnvInMap := fullMap["env"].(map[string]interface{}); containsMap && containsEnvInMap {
 		for index := range envMap {
 			envMap[index] = redacted
