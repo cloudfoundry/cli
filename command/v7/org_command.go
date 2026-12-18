@@ -68,6 +68,9 @@ func (cmd OrgCommand) displayOrgSummary() error {
 		{cmd.UI.TranslateText("quota:"), orgSummary.QuotaName},
 		{cmd.UI.TranslateText("spaces:"), strings.Join(orgSummary.SpaceNames, ", ")},
 	}
+	if orgSummary.ServiceAccountPrefix != "" {
+		table = append(table, []string{cmd.UI.TranslateText("service account prefix:"), orgSummary.ServiceAccountPrefix})
+	}
 
 	isolationSegments, v7Warnings, err := cmd.Actor.GetIsolationSegmentsByOrganization(orgSummary.GUID)
 	cmd.UI.DisplayWarnings(v7Warnings)

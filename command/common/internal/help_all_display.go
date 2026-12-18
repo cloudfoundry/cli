@@ -40,6 +40,17 @@ var HelpCategoryList = []HelpCategory{
 		},
 	},
 	{
+		CategoryName: "SERVICE ACCOUNTS:",
+		CommandList: [][]string{
+			{"service-accounts", "create-service-account"},
+			{"service-account", "delete-service-account"},
+			{"enable-service-account", "disable-service-account"},
+			{"bind-service-account", "unbind-service-account"},
+			{"entitle-service-account", "unentitle-service-account"},
+			{"set-org-service-account-prefix"},
+		},
+	},
+	{
 		CategoryName: "ORGS:",
 		CommandList: [][]string{
 			{"orgs", "org"},

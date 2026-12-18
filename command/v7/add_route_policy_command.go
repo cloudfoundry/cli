@@ -2,6 +2,8 @@ package v7
 
 import (
 	"fmt"
+	"regexp"
+	"strings"
 
 	"code.cloudfoundry.org/cli/v9/api/cloudcontroller/ccversion"
 	"code.cloudfoundry.org/cli/v9/command"
@@ -80,6 +82,12 @@ func (cmd AddRoutePolicyCommand) Execute(args []string) error {
 }
 
 func validateSource(source string) error {
+	if strings.HasPrefix(source, "cf:svc:") {
+		if !validServiceAccountRouteSource(source) {
+			return fmt.Errorf("service account source must be cf:svc:<prefix>:<name>, with lowercase RFC 1123 labels of 3-63 characters")
+		}
+		return nil
+	}
 	validPrefixes := []string{"cf:app:", "cf:space:", "cf:org:", "cf:any"}
 	for _, prefix := range validPrefixes {
 		if len(source) >= len(prefix) && source[:len(prefix)] == prefix {
@@ -96,6 +104,12 @@ func validateSource(source string) error {
 		}
 	}
 	return fmt.Errorf("source must start with one of: cf:app:, cf:space:, cf:org:, or be exactly 'cf:any'")
+}
+
+var serviceAccountRouteSourcePattern = regexp.MustCompile(`^cf:svc:[a-z0-9][a-z0-9-]{1,61}[a-z0-9]:[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
+
+func validServiceAccountRouteSource(source string) bool {
+	return serviceAccountRouteSourcePattern.MatchString(source)
 }
 
 func formatPath(path string) string {
