@@ -1,7 +1,6 @@
 //go:build !windows && !386
 // +build !windows,!386
 
-// skipping 386 because lager uses UInt64 in Session()
 // skipping windows because Unix/Linux only syscall in test.
 // should refactor out the conflicts so we could test this package in multi platforms.
 
@@ -22,13 +21,7 @@ import (
 	"code.cloudfoundry.org/cli/v8/cf/ssh/sshfakes"
 	"code.cloudfoundry.org/cli/v8/cf/ssh/terminal"
 	"code.cloudfoundry.org/cli/v8/cf/ssh/terminal/terminalfakes"
-	"code.cloudfoundry.org/diego-ssh/server"
-	fake_server "code.cloudfoundry.org/diego-ssh/server/fakes"
-	"code.cloudfoundry.org/diego-ssh/test_helpers"
-	"code.cloudfoundry.org/diego-ssh/test_helpers/fake_io"
-	"code.cloudfoundry.org/diego-ssh/test_helpers/fake_net"
-	"code.cloudfoundry.org/diego-ssh/test_helpers/fake_ssh"
-	"code.cloudfoundry.org/lager/v3/lagertest"
+	"code.cloudfoundry.org/cli/v8/internal/sshtest"
 	"github.com/creack/pty"
 	"github.com/moby/term"
 	"golang.org/x/crypto/ssh"
@@ -42,7 +35,7 @@ var _ = Describe("SSH", func() {
 		fakeTerminalHelper  *terminalfakes.FakeTerminalHelper
 		fakeListenerFactory *sshfakes.FakeListenerFactory
 
-		fakeConnection    *fake_ssh.FakeConn
+		fakeConnection    *sshtest.SSHConn
 		fakeSecureClient  *sshfakes.FakeSecureClient
 		fakeSecureDialer  *sshfakes.FakeSecureDialer
 		fakeSecureSession *sshfakes.FakeSecureSession
@@ -51,7 +44,7 @@ var _ = Describe("SSH", func() {
 		keepAliveDuration time.Duration
 		secureShell       sshCmd.SecureShell
 
-		stdinPipe *fake_io.FakeWriteCloser
+		stdinPipe *sshtest.WriteCloser
 
 		currentApp             models.Application
 		sshEndpointFingerprint string
@@ -73,7 +66,7 @@ var _ = Describe("SSH", func() {
 		sshEndpointFingerprint = ""
 		token = ""
 
-		fakeConnection = new(fake_ssh.FakeConn)
+		fakeConnection = new(sshtest.SSHConn)
 		fakeSecureClient = new(sshfakes.FakeSecureClient)
 		fakeSecureDialer = new(sshfakes.FakeSecureDialer)
 		fakeSecureSession = new(sshfakes.FakeSecureSession)
@@ -82,24 +75,10 @@ var _ = Describe("SSH", func() {
 		fakeSecureClient.NewSessionReturns(fakeSecureSession, nil)
 		fakeSecureClient.ConnReturns(fakeConnection)
 
-		stdinPipe = &fake_io.FakeWriteCloser{}
-		stdinPipe.WriteStub = func(p []byte) (int, error) {
-			return len(p), nil
-		}
-
-		stdoutPipe := &fake_io.FakeReader{}
-		stdoutPipe.ReadStub = func(p []byte) (int, error) {
-			return 0, io.EOF
-		}
-
-		stderrPipe := &fake_io.FakeReader{}
-		stderrPipe.ReadStub = func(p []byte) (int, error) {
-			return 0, io.EOF
-		}
-
+		stdinPipe = new(sshtest.WriteCloser)
 		fakeSecureSession.StdinPipeReturns(stdinPipe, nil)
-		fakeSecureSession.StdoutPipeReturns(stdoutPipe, nil)
-		fakeSecureSession.StderrPipeReturns(stderrPipe, nil)
+		fakeSecureSession.StdoutPipeReturns(new(sshtest.Reader), nil)
+		fakeSecureSession.StderrPipeReturns(new(sshtest.Reader), nil)
 	})
 
 	JustBeforeEach(func() {
@@ -516,15 +495,10 @@ var _ = Describe("SSH", func() {
 			BeforeEach(func() {
 				_, stdout, stderr := terminalHelper.StdStreams()
 
-				stdin := &fake_io.FakeReadCloser{}
-				stdin.ReadStub = func(p []byte) (int, error) {
-					return 0, io.EOF
-				}
-
 				fakeTerminalHelper.IsTerminalStub = terminalHelper.IsTerminal
 				fakeTerminalHelper.GetFdInfoStub = terminalHelper.GetFdInfo
 				fakeTerminalHelper.GetWinsizeStub = terminalHelper.GetWinsize
-				fakeTerminalHelper.StdStreamsReturns(stdin, stdout, stderr)
+				fakeTerminalHelper.StdStreamsReturns(io.NopCloser(new(sshtest.Reader)), stdout, stderr)
 				terminalHelper = fakeTerminalHelper
 			})
 
@@ -604,43 +578,43 @@ var _ = Describe("SSH", func() {
 
 		Context("when the shell or command has started", func() {
 			var (
-				stdin                  *fake_io.FakeReadCloser
-				stdout, stderr         *fake_io.FakeWriter
-				stdinPipe              *fake_io.FakeWriteCloser
-				stdoutPipe, stderrPipe *fake_io.FakeReader
+				stdin                  *sshtest.ReadCloser
+				stdout, stderr         *sshtest.Writer
+				stdinPipe              *sshtest.WriteCloser
+				stdoutPipe, stderrPipe *sshtest.Reader
 			)
 
 			BeforeEach(func() {
-				stdin = &fake_io.FakeReadCloser{}
+				stdin = new(sshtest.ReadCloser)
 				stdin.ReadStub = func(p []byte) (int, error) {
 					p[0] = 0
 					return 1, io.EOF
 				}
-				stdinPipe = &fake_io.FakeWriteCloser{}
+				stdinPipe = new(sshtest.WriteCloser)
 				stdinPipe.WriteStub = func(p []byte) (int, error) {
 					defer GinkgoRecover()
 					Expect(p[0]).To(Equal(byte(0)))
 					return 1, nil
 				}
 
-				stdoutPipe = &fake_io.FakeReader{}
+				stdoutPipe = new(sshtest.Reader)
 				stdoutPipe.ReadStub = func(p []byte) (int, error) {
 					p[0] = 1
 					return 1, io.EOF
 				}
-				stdout = &fake_io.FakeWriter{}
+				stdout = new(sshtest.Writer)
 				stdout.WriteStub = func(p []byte) (int, error) {
 					defer GinkgoRecover()
 					Expect(p[0]).To(Equal(byte(1)))
 					return 1, nil
 				}
 
-				stderrPipe = &fake_io.FakeReader{}
+				stderrPipe = new(sshtest.Reader)
 				stderrPipe.ReadStub = func(p []byte) (int, error) {
 					p[0] = 2
 					return 1, io.EOF
 				}
-				stderr = &fake_io.FakeWriter{}
+				stderr = new(sshtest.Writer)
 				stderr.WriteStub = func(p []byte) (int, error) {
 					defer GinkgoRecover()
 					Expect(p[0]).To(Equal(byte(2)))
@@ -850,20 +824,16 @@ var _ = Describe("SSH", func() {
 			opts              *options.SSHOptions
 			localForwardError error
 
-			echoAddress  string
-			echoListener *fake_net.FakeListener
-			echoHandler  *fake_server.FakeConnectionHandler
-			echoServer   *server.Server
+			echoAddress string
+			echoServer  *sshtest.EchoServer
 
 			localAddress string
 
 			realLocalListener net.Listener
-			fakeLocalListener *fake_net.FakeListener
+			fakeLocalListener *sshtest.Listener
 		)
 
 		BeforeEach(func() {
-			logger := lagertest.NewTestLogger("test")
-
 			var err error
 			realLocalListener, err = net.Listen("tcp", "127.0.0.1:0")
 			Expect(err).NotTo(HaveOccurred())
@@ -871,27 +841,11 @@ var _ = Describe("SSH", func() {
 			localAddress = realLocalListener.Addr().String()
 			fakeListenerFactory.ListenReturns(realLocalListener, nil)
 
-			echoHandler = &fake_server.FakeConnectionHandler{}
-			echoHandler.HandleConnectionStub = func(conn net.Conn) {
-				io.Copy(conn, conn)
-				conn.Close()
-			}
-
-			realListener, err := net.Listen("tcp", "127.0.0.1:0")
+			echoServer, err = sshtest.StartEchoServer(GinkgoT())
 			Expect(err).NotTo(HaveOccurred())
-			echoAddress = realListener.Addr().String()
+			echoAddress = echoServer.Addr
 
-			echoListener = &fake_net.FakeListener{}
-			echoListener.AcceptStub = realListener.Accept
-			echoListener.CloseStub = realListener.Close
-			echoListener.AddrStub = realListener.Addr
-
-			fakeLocalListener = &fake_net.FakeListener{}
-			fakeLocalListener.AcceptReturns(nil, errors.New("Not Accepting Connections"))
-
-			echoServer = server.NewServer(logger.Session("echo"), "", echoHandler, 500*time.Millisecond)
-			echoServer.SetListener(echoListener)
-			go echoServer.Serve()
+			fakeLocalListener = new(sshtest.Listener)
 
 			opts = &options.SSHOptions{
 				AppName: "app-1",
@@ -921,7 +875,6 @@ var _ = Describe("SSH", func() {
 		AfterEach(func() {
 			err := secureShell.Close()
 			Expect(err).NotTo(HaveOccurred())
-			echoServer.Shutdown()
 
 			realLocalListener.Close()
 		})
@@ -929,6 +882,8 @@ var _ = Describe("SSH", func() {
 		validateConnectivity := func(addr string) {
 			conn, err := net.Dial("tcp", addr)
 			Expect(err).NotTo(HaveOccurred())
+			DeferCleanup(func() { _ = conn.Close() })
+			Expect(conn.SetDeadline(time.Now().Add(5 * time.Second))).To(Succeed())
 
 			msg := fmt.Sprintf("Hello from %s\n", addr)
 			n, err := conn.Write([]byte(msg))
@@ -936,12 +891,9 @@ var _ = Describe("SSH", func() {
 			Expect(n).To(Equal(len(msg)))
 
 			response := make([]byte, len(msg))
-			n, err = conn.Read(response)
+			n, err = io.ReadFull(conn, response)
 			Expect(err).NotTo(HaveOccurred())
 			Expect(n).To(Equal(len(msg)))
-
-			err = conn.Close()
-			Expect(err).NotTo(HaveOccurred())
 
 			Expect(response).To(Equal([]byte(msg)))
 		}
@@ -952,7 +904,7 @@ var _ = Describe("SSH", func() {
 			conn, err := net.Dial("tcp", localAddress)
 			Expect(err).NotTo(HaveOccurred())
 
-			Eventually(echoListener.AcceptCallCount).Should(BeNumerically(">=", 1))
+			Eventually(echoServer.AcceptCount).Should(Equal(1))
 			Eventually(fakeSecureClient.DialCallCount).Should(Equal(1))
 
 			network, addr := fakeSecureClient.DialArgsForCall(0)
@@ -1046,7 +998,6 @@ var _ = Describe("SSH", func() {
 			Context("when the secure client is closed", func() {
 				BeforeEach(func() {
 					fakeListenerFactory.ListenReturns(fakeLocalListener, nil)
-					fakeLocalListener.AcceptReturns(nil, errors.New("not accepting connections"))
 				})
 
 				It("closes the listeners ", func() {
@@ -1074,7 +1025,6 @@ var _ = Describe("SSH", func() {
 		Context("when the client it closed", func() {
 			BeforeEach(func() {
 				fakeListenerFactory.ListenReturns(fakeLocalListener, nil)
-				fakeLocalListener.AcceptReturns(nil, errors.New("not accepting and connections"))
 			})
 
 			It("closes the listener when the client is closed", func() {
@@ -1089,17 +1039,15 @@ var _ = Describe("SSH", func() {
 		})
 
 		Context("when accept fails", func() {
-			var fakeConn *fake_net.FakeConn
 			BeforeEach(func() {
-				fakeConn = &fake_net.FakeConn{}
-				fakeConn.ReadReturns(0, io.EOF)
-
 				fakeListenerFactory.ListenReturns(fakeLocalListener, nil)
 			})
 
 			Context("with a permanent error", func() {
 				BeforeEach(func() {
-					fakeLocalListener.AcceptReturns(nil, errors.New("boom"))
+					fakeLocalListener.AcceptStub = func() (net.Conn, error) {
+						return nil, errors.New("boom")
+					}
 				})
 
 				It("stops trying to accept connections", func() {
@@ -1119,10 +1067,10 @@ var _ = Describe("SSH", func() {
 						timeCh := timeCh
 						if fakeLocalListener.AcceptCallCount() > 3 {
 							close(timeCh)
-							return nil, test_helpers.NewTestNetError(false, false)
+							return nil, sshtest.AcceptError{}
 						} else {
 							timeCh <- time.Now()
-							return nil, test_helpers.NewTestNetError(false, true)
+							return nil, sshtest.AcceptError{Retry: true}
 						}
 					}
 				})
@@ -1146,14 +1094,18 @@ var _ = Describe("SSH", func() {
 		})
 
 		Context("when dialing the connect address fails", func() {
-			var fakeTarget *fake_net.FakeConn
+			var fakeTarget *sshtest.Conn
 
 			BeforeEach(func() {
-				fakeTarget = &fake_net.FakeConn{}
+				fakeTarget = &sshtest.Conn{}
 				fakeSecureClient.DialReturns(fakeTarget, errors.New("boom"))
 			})
 
 			It("does not call close on the target connection", func() {
+				conn, err := net.Dial("tcp", localAddress)
+				Expect(err).NotTo(HaveOccurred())
+				DeferCleanup(conn.Close)
+				Eventually(fakeSecureClient.DialCallCount).Should(Equal(1))
 				Consistently(fakeTarget.CloseCallCount).Should(Equal(0))
 			})
 		})
