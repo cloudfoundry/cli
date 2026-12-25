@@ -5,6 +5,16 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+// DeleteStack deletes the stack with the provided guid.
+func (client *Client) DeleteStack(stackGUID string) (Warnings, error) {
+	_, warnings, err := client.MakeRequest(RequestParams{
+		RequestName: internal.DeleteStackRequest,
+		URIParams:   internal.Params{"stack_guid": stackGUID},
+	})
+
+	return warnings, err
+}
+
 // GetStacks lists stacks with optional filters.
 func (client *Client) GetStacks(query ...Query) ([]resources.Stack, Warnings, error) {
 	var stacks []resources.Stack
