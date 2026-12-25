@@ -35,6 +35,7 @@ const (
 	DeleteSpaceQuotaRequest                                     = "DeleteSpaceQuota"
 	DeleteSpaceRequest                                          = "DeleteSpace"
 	DeleteSpaceQuotaFromSpaceRequest                            = "DeleteSpaceQuotaFromSpace"
+	DeleteStackRequest                                          = "DeleteStack"
 	DeleteUserRequest                                           = "DeleteUser"
 	GetRoutePolicyRequest                                       = "GetRoutePolicyRequest"
 	GetRoutePoliciesRequest                                     = "GetRoutePoliciesRequest"
@@ -362,6 +363,7 @@ var APIRoutes = map[string]Route{
 	DeleteSpaceQuotaFromSpaceRequest:                            {Path: "/v3/space_quotas/:quota_guid/relationships/spaces/:space_guid", Method: http.MethodDelete},
 	GetStacksRequest:                                            {Path: "/v3/stacks", Method: http.MethodGet},
 	PatchStackRequest:                                           {Path: "/v3/stacks/:stack_guid", Method: http.MethodPatch},
+	DeleteStackRequest:                                          {Path: "/v3/stacks/:stack_guid", Method: http.MethodDelete},
 	GetTaskRequest:                                              {Path: "/v3/tasks/:task_guid", Method: http.MethodGet},
 	PutTaskCancelRequest:                                        {Path: "/v3/tasks/:task_guid/cancel", Method: http.MethodPut},
 	GetTasksRequest:                                             {Path: "/v3/tasks", Method: http.MethodGet},

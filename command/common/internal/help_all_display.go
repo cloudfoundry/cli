@@ -21,7 +21,7 @@ var HelpCategoryList = []HelpCategory{
 			{"droplets", "set-droplet", "download-droplet"},
 			{"events", "logs"},
 			{"env", "set-env", "unset-env"},
-			{"stacks", "stack", "update-stack"},
+			{"stacks", "stack", "update-stack", "delete-stack"},
 			{"copy-source", "create-app-manifest"},
 			{"get-health-check", "set-health-check", "get-readiness-health-check"},
 			{"enable-ssh", "disable-ssh", "ssh-enabled", "ssh"},
