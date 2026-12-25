@@ -5,6 +5,19 @@ import (
 	"code.cloudfoundry.org/cli/v9/resources"
 )
 
+func (client *Client) SetOrganizationServiceAccountPrefix(orgGUID, prefix string) (resources.Organization, Warnings, error) {
+	var org resources.Organization
+	_, warnings, err := client.MakeRequest(RequestParams{
+		RequestName: internal.PatchOrganizationRequest,
+		URIParams:   internal.Params{"organization_guid": orgGUID},
+		RequestBody: struct {
+			Prefix string `json:"service_account_prefix"`
+		}{prefix},
+		ResponseBody: &org,
+	})
+	return org, warnings, err
+}
+
 func (client *Client) CreateOrganization(orgName string) (resources.Organization, Warnings, error) {
 	org := resources.Organization{Name: orgName}
 	var responseBody resources.Organization
@@ -16,6 +29,12 @@ func (client *Client) CreateOrganization(orgName string) (resources.Organization
 	})
 
 	return responseBody, warnings, err
+}
+
+func (client *Client) CreateOrganizationWithServiceAccountPrefix(name, prefix string) (resources.Organization, Warnings, error) {
+	var org resources.Organization
+	_, warnings, err := client.MakeRequest(RequestParams{RequestName: internal.PostOrganizationRequest, RequestBody: resources.Organization{Name: name, ServiceAccountPrefix: prefix}, ResponseBody: &org})
+	return org, warnings, err
 }
 
 // DeleteOrganization deletes the organization with the given GUID.
