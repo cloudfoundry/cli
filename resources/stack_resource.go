@@ -38,6 +38,9 @@ type Stack struct {
 	State string `json:"state,omitempty"`
 	// StateReason is the reason for the current state
 	StateReason string `json:"state_reason,omitempty"`
+	// Default is true if the stack is the default stack for new applications
+	// (requires CC API >= ccversion.MinVersionStackDefault)
+	Default bool `json:"default,omitempty"`
 
 	// Metadata is used for custom tagging of API resources
 	Metadata *Metadata `json:"metadata,omitempty"`

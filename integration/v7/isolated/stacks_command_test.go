@@ -80,9 +80,9 @@ var _ = Describe("stacks command", func() {
 			Eventually(session).Should(Exit(0))
 
 			Expect(session).Should(Say(`Getting stacks as %s\.\.\.`, userName))
-			Expect(session).Should(Say(`name\s+description\s+state`))
-			Expect(session).Should(Say(`cflinuxfs\d+\s+Cloud Foundry Linux.*\s+ACTIVE`))
-			Expect(session).Should(Say(`%s\s+CF CLI integration test stack, please delete\s+ACTIVE`, stackName))
+			Expect(session).Should(Say(`name\s+description\s+state\s+default`))
+			Expect(session).Should(Say(`cflinuxfs\d+\s+Cloud Foundry Linux.*\s+ACTIVE\s+(true|false)`))
+			Expect(session).Should(Say(`%s\s+CF CLI integration test stack, please delete\s+ACTIVE\s+false`, stackName))
 		})
 	})
 })
