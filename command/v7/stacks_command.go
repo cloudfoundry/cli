@@ -2,7 +2,10 @@ package v7
 
 import (
 	"sort"
+	"strconv"
 
+	"code.cloudfoundry.org/cli/v8/api/cloudcontroller/ccversion"
+	"code.cloudfoundry.org/cli/v8/command"
 	"code.cloudfoundry.org/cli/v8/resources"
 	"code.cloudfoundry.org/cli/v8/util/sorting"
 	"code.cloudfoundry.org/cli/v8/util/ui"
@@ -47,7 +50,7 @@ func (cmd StacksCommand) Execute(args []string) error {
 
 func (cmd StacksCommand) displayTable(stacks []resources.Stack) {
 	if len(stacks) > 0 {
-		// Check if any stack has a state value
+		// The state column is only shown if the API returned a state
 		hasState := false
 		for _, stack := range stacks {
 			if stack.State != "" {
@@ -56,25 +59,27 @@ func (cmd StacksCommand) displayTable(stacks []resources.Stack) {
 			}
 		}
 
-		// Build the header based on whether state is present
-		var keyValueTable [][]string
-		if hasState {
-			keyValueTable = [][]string{
-				{"name", "description", "state"},
-			}
-		} else {
-			keyValueTable = [][]string{
-				{"name", "description"},
-			}
-		}
+		// The default column is only shown if the API supports it
+		hasDefault := command.MinimumCCAPIVersionCheck(cmd.Config.APIVersion(), ccversion.MinVersionStackDefault) == nil
 
-		// Build the rows
+		header := []string{"name", "description"}
+		if hasState {
+			header = append(header, "state")
+		}
+		if hasDefault {
+			header = append(header, "default")
+		}
+		keyValueTable := [][]string{header}
+
 		for _, stack := range stacks {
+			row := []string{stack.Name, stack.Description}
 			if hasState {
-				keyValueTable = append(keyValueTable, []string{stack.Name, stack.Description, stack.State})
-			} else {
-				keyValueTable = append(keyValueTable, []string{stack.Name, stack.Description})
+				row = append(row, stack.State)
 			}
+			if hasDefault {
+				row = append(row, strconv.FormatBool(stack.Default))
+			}
+			keyValueTable = append(keyValueTable, row)
 		}
 
 		cmd.UI.DisplayTableWithHeader("", keyValueTable, ui.DefaultTableSpacePadding)
